@@ -11,14 +11,14 @@
 
 ## 2. Tech Stack & Hard Constraints
 
-| Layer | Technology & Constraints |
-| --- | --- |
-| **Desktop Framework** | Tauri v2 (native OS webview: WKWebView on macOS, WebView2 on Windows) with explicit least-privilege capabilities (only enable required plugins such as `tauri-plugin-dialog` for native folder picking) |
-| **Backend** | Rust with `tokio` async commands, `serde` / `serde_json`, SQLite (`rusqlite` or `sqlx`), and `dunce` (`dunce::canonicalize`) to avoid Windows `\\?\` verbatim path prefix issues |
-| **Git Engine** | System `git` binary via `tokio::process::Command` (do **not** use `git2`/`libgit2`, so `.gitconfig`, SSH agent, credential helpers, and worktrees are respected). Always set `GIT_TERMINAL_PROMPT=0` on every spawned `git` process, and on Windows set `CREATE_NO_WINDOW` (`0x08000000`) via `CommandExt::creation_flags` so console windows never flash |
-| **Frontend** | React 19 + TypeScript (strict) + Vite 8 (Rolldown/Oxc) + Tailwind CSS v4 (prefer newer versions that satisfy the 7-day cooldown) |
-| **UI Components** | `shadcn/ui` (Base UI or Radix primitives + Tailwind CSS v4), TanStack Table, `react-resizable-panels`, `lucide-react` |
-| **Supply-Chain Cooldown** | Across the entire repository (GitHub Actions, `prek` hooks, Cargo crates, npm packages), all pinned/selected versions must be at least **7 days old**, enforced in pre-commit (`prek`) and `.github/dependabot.yml` (`cooldown: default-days: 7`) |
+| Layer                     | Technology & Constraints                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Desktop Framework**     | Tauri v2 (native OS webview: WKWebView on macOS, WebView2 on Windows) with explicit least-privilege capabilities (only enable required plugins such as `tauri-plugin-dialog` for native folder picking)                                                                                                                                                   |
+| **Backend**               | Rust with `tokio` async commands, `serde` / `serde_json`, SQLite (`rusqlite` or `sqlx`), and `dunce` (`dunce::canonicalize`) to avoid Windows `\\?\` verbatim path prefix issues                                                                                                                                                                          |
+| **Git Engine**            | System `git` binary via `tokio::process::Command` (do **not** use `git2`/`libgit2`, so `.gitconfig`, SSH agent, credential helpers, and worktrees are respected). Always set `GIT_TERMINAL_PROMPT=0` on every spawned `git` process, and on Windows set `CREATE_NO_WINDOW` (`0x08000000`) via `CommandExt::creation_flags` so console windows never flash |
+| **Frontend**              | React 19 + TypeScript (strict) + Vite 8 (Rolldown/Oxc) + Tailwind CSS v4 (prefer newer versions that satisfy the 7-day cooldown)                                                                                                                                                                                                                          |
+| **UI Components**         | `shadcn/ui` (Base UI or Radix primitives + Tailwind CSS v4), TanStack Table, `react-resizable-panels`, `lucide-react`                                                                                                                                                                                                                                     |
+| **Supply-Chain Cooldown** | Across the entire repository (GitHub Actions, `prek` hooks, Cargo crates, npm packages), all pinned/selected versions must be at least **7 days old**, enforced in pre-commit (`prek`) and `.github/dependabot.yml` (`cooldown: default-days: 7`)                                                                                                         |
 
 ### Strict TypeScript Configuration (`frontend/tsconfig.json`)
 
@@ -187,27 +187,27 @@ git log --all --parents --date-order -n <limit> --format="%H%x1f%P%x1f%D%x1f%s%x
 
 ### Tauri Commands
 
-| Command | Purpose |
-| --- | --- |
-| `health_check` | Verify frontend-to-backend Tauri IPC connectivity |
-| `add_repo` | Validate (`git rev-parse --show-toplevel`), normalize (`dunce::canonicalize`), and persist a local repository |
-| `remove_repo` | Remove a tracked repository from SQLite |
-| `list_repos` | Return all tracked repositories and persisted metadata |
-| `scan_repo` | Inspect branches, classifications, worktrees, dirty status, and ahead/behind counts |
-| `delete_branches` | Safely delete `merged`/`gone` branches (`-d` default, guarded `-D` opt-in) and clean linked worktrees, enforcing hard safety guards |
-| `restore_branch` | Restore a deleted branch from its captured tip SHA (`git branch <name> <sha>`) |
-| `get_git_tree` | Run `git log --all --parents --date-order` and return parsed `CommitNode[]` |
-| `get_pr_statuses` | Fetch optional PR statuses via `gh pr list --json ...` with graceful fallback |
-| `discover_sessions` | Discover local Claude Code CLI and Gemini CLI sessions for a repo/worktree |
-| `get_session_preview` | Extract first prompt and last 2–3 messages from a session transcript |
-| `link_session` | Persist an explicit `branch ↔ session` link in SQLite |
-| `unlink_session` | Remove an explicit `branch ↔ session` link from SQLite |
-| `resume_session_in_terminal` | Validate session ID against `^[a-zA-Z0-9_-]+$` and launch the preferred terminal to resume |
+| Command                      | Purpose                                                                                                                             |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `health_check`               | Verify frontend-to-backend Tauri IPC connectivity                                                                                   |
+| `add_repo`                   | Validate (`git rev-parse --show-toplevel`), normalize (`dunce::canonicalize`), and persist a local repository                       |
+| `remove_repo`                | Remove a tracked repository from SQLite                                                                                             |
+| `list_repos`                 | Return all tracked repositories and persisted metadata                                                                              |
+| `scan_repo`                  | Inspect branches, classifications, worktrees, dirty status, and ahead/behind counts                                                 |
+| `delete_branches`            | Safely delete `merged`/`gone` branches (`-d` default, guarded `-D` opt-in) and clean linked worktrees, enforcing hard safety guards |
+| `restore_branch`             | Restore a deleted branch from its captured tip SHA (`git branch <name> <sha>`)                                                      |
+| `get_git_tree`               | Run `git log --all --parents --date-order` and return parsed `CommitNode[]`                                                         |
+| `get_pr_statuses`            | Fetch optional PR statuses via `gh pr list --json ...` with graceful fallback                                                       |
+| `discover_sessions`          | Discover local Claude Code CLI and Gemini CLI sessions for a repo/worktree                                                          |
+| `get_session_preview`        | Extract first prompt and last 2–3 messages from a session transcript                                                                |
+| `link_session`               | Persist an explicit `branch ↔ session` link in SQLite                                                                               |
+| `unlink_session`             | Remove an explicit `branch ↔ session` link from SQLite                                                                              |
+| `resume_session_in_terminal` | Validate session ID against `^[a-zA-Z0-9_-]+$` and launch the preferred terminal to resume                                          |
 
 ### Events
 
-| Event | Trigger |
-| --- | --- |
+| Event          | Trigger                                                                          |
+| -------------- | -------------------------------------------------------------------------------- |
 | `repo-updated` | Emitted when a background scan or file watcher detects branch or session changes |
 
 ## 6. Testing Pyramid, CI/CD & Release Requirements
@@ -244,36 +244,36 @@ git log --all --parents --date-order -n <limit> --format="%H%x1f%P%x1f%D%x1f%s%x
 
 Every PR follows `.github/PULL_REQUEST_TEMPLATE.md` with a clear summary and `just check-all` output (once `Justfile` lands in PR 3.1). Every UI PR in Phase 7 must include screenshots. Architecture and flow diagrams are saved under `docs/diagrams/` as editable `*.drawio.png` files and embedded in relevant PRs and `README.md`.
 
-| Phase | PR | Scope |
-| --- | --- | --- |
-| **Phase 1 — Foundations** | 1.1 | `AGENTS.md` & `REQUIREMENTS.md` (bidirectionally linked, v1 + v2 backlog) |
-| | 1.2 | `.github/PULL_REQUEST_TEMPLATE.md` |
-| | 1.3 | `README.md` & `docs/diagrams/system-architecture.drawio.png` |
-| **Phase 2 — Repo Hygiene** | 2.1 | `.editorconfig` & `.github/tool-configurations/` |
-| | 2.2 | `.pre-commit-config.yaml` (`prek`) |
-| **Phase 3 — Justfile, Base CI & Dependabot** | 3.1 | Root `Justfile` |
-| | 3.2 | `code-checks.yml`, `verify-actions-lock.yml` & `actions.lock` |
-| | 3.3 | `pull-request-tasks.yml` |
-| | 3.4 | `.github/dependabot.yml` (`github-actions`, `cargo`, `npm`) |
-| **Phase 4 — Backend Scaffold & Persistence** | 4.1 | `backend/` Tauri v2 + Rust Hello World (`health_check`, strict Clippy, `dunce`, `just rust-*` in CI) |
-| | 4.2 | SQLite DB & migrations |
-| | 4.3 | Multi-repo management commands (`add_repo`, `remove_repo`, `list_repos`) |
-| **Phase 5 — Backend Git Engine & `gh` PRs** | 5.1 | Async Git CLI runner (`GIT_TERMINAL_PROMPT=0`, Windows `CREATE_NO_WINDOW`) |
-| | 5.2 | Worktree/dirty detection & branch classification + `docs/diagrams/branch-cleanup-flow.drawio.png` + `proptest` |
-| | 5.3 | `delete_branches` (safe `-d`, guarded `-D`, clean worktree removal, hard dirty-worktree guard) + `restore_branch` Undo + `proptest` |
-| | 5.4 | `get_git_tree` DAG parser + `proptest` |
-| | 5.5 | Optional `get_pr_statuses` via `gh` CLI |
-| **Phase 6 — Backend AI Session Integration** | 6.1 | Claude Code CLI scanner, preview & live-activity check |
-| | 6.2 | Gemini CLI scanner, preview & live-activity check |
-| | 6.3 | Worktree auto-matching, SQLite linking, 30-day expiry check + `docs/diagrams/ai-session-linking-flow.drawio.png` |
-| | 6.4 | Cross-platform native terminal launcher with strict session-ID sanitization + `proptest` |
-| | 6.5 | File watcher emitting `repo-updated` |
+| Phase                                               | PR  | Scope                                                                                                                                                   |
+| --------------------------------------------------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Phase 1 — Foundations**                           | 1.1 | `AGENTS.md` & `REQUIREMENTS.md` (bidirectionally linked, v1 + v2 backlog)                                                                               |
+|                                                     | 1.2 | `.github/PULL_REQUEST_TEMPLATE.md`                                                                                                                      |
+|                                                     | 1.3 | `README.md` & `docs/diagrams/system-architecture.drawio.png`                                                                                            |
+| **Phase 2 — Repo Hygiene**                          | 2.1 | `.editorconfig` & `.github/tool-configurations/`                                                                                                        |
+|                                                     | 2.2 | `.pre-commit-config.yaml` (`prek`)                                                                                                                      |
+| **Phase 3 — Justfile, Base CI & Dependabot**        | 3.1 | Root `Justfile`                                                                                                                                         |
+|                                                     | 3.2 | `code-checks.yml`, `verify-actions-lock.yml` & `actions.lock`                                                                                           |
+|                                                     | 3.3 | `pull-request-tasks.yml`                                                                                                                                |
+|                                                     | 3.4 | `.github/dependabot.yml` (`github-actions`, `cargo`, `npm`)                                                                                             |
+| **Phase 4 — Backend Scaffold & Persistence**        | 4.1 | `backend/` Tauri v2 + Rust Hello World (`health_check`, strict Clippy, `dunce`, `just rust-*` in CI)                                                    |
+|                                                     | 4.2 | SQLite DB & migrations                                                                                                                                  |
+|                                                     | 4.3 | Multi-repo management commands (`add_repo`, `remove_repo`, `list_repos`)                                                                                |
+| **Phase 5 — Backend Git Engine & `gh` PRs**         | 5.1 | Async Git CLI runner (`GIT_TERMINAL_PROMPT=0`, Windows `CREATE_NO_WINDOW`)                                                                              |
+|                                                     | 5.2 | Worktree/dirty detection & branch classification + `docs/diagrams/branch-cleanup-flow.drawio.png` + `proptest`                                          |
+|                                                     | 5.3 | `delete_branches` (safe `-d`, guarded `-D`, clean worktree removal, hard dirty-worktree guard) + `restore_branch` Undo + `proptest`                     |
+|                                                     | 5.4 | `get_git_tree` DAG parser + `proptest`                                                                                                                  |
+|                                                     | 5.5 | Optional `get_pr_statuses` via `gh` CLI                                                                                                                 |
+| **Phase 6 — Backend AI Session Integration**        | 6.1 | Claude Code CLI scanner, preview & live-activity check                                                                                                  |
+|                                                     | 6.2 | Gemini CLI scanner, preview & live-activity check                                                                                                       |
+|                                                     | 6.3 | Worktree auto-matching, SQLite linking, 30-day expiry check + `docs/diagrams/ai-session-linking-flow.drawio.png`                                        |
+|                                                     | 6.4 | Cross-platform native terminal launcher with strict session-ID sanitization + `proptest`                                                                |
+|                                                     | 6.5 | File watcher emitting `repo-updated`                                                                                                                    |
 | **Phase 7 — Frontend (UI screenshots on every PR)** | 7.1 | `frontend/` Vite 8 + React 19 + strict TS + Tailwind v4 + `shadcn/ui` + Oxlint + Oxfmt + Vitest/RTL/Playwright Hello World wired to `health_check` & CI |
-| | 7.2 | Typed IPC client, `react-resizable-panels` shell & `RepoSidebar` (**ask user for "after" screenshot before finalizing**) |
-| | 7.3 | `BranchTable` (TanStack Table, filters, clean/amber worktree badges, `gh` PR pills, RTL tests) |
-| | 7.4 | Single/bulk branch & clean-worktree deletion with `AlertDialog`, dirty-worktree block, 1-click Undo toast & RTL tests |
-| | 7.5 | GitKraken-style `GitTree` + `fast-check` lane tests |
-| | 7.6 | `SessionBadge` (live green dot, `Expired` badge, preview popover, link picker, Resume in Terminal & RTL tests) |
-| | 7.7 | `Cmd+K` `CommandPalette`, settings dialog & Playwright E2E suite |
-| **Phase 8 — Mutation Testing & Release** | 8.1 | `cargo-mutants` + StrykerJS + `mutation-tests.yml` |
-| | 8.2 | `release.yml` (unsigned-first macOS & Windows installers) + `actions.lock` update + full verification |
+|                                                     | 7.2 | Typed IPC client, `react-resizable-panels` shell & `RepoSidebar` (**ask user for "after" screenshot before finalizing**)                                |
+|                                                     | 7.3 | `BranchTable` (TanStack Table, filters, clean/amber worktree badges, `gh` PR pills, RTL tests)                                                          |
+|                                                     | 7.4 | Single/bulk branch & clean-worktree deletion with `AlertDialog`, dirty-worktree block, 1-click Undo toast & RTL tests                                   |
+|                                                     | 7.5 | GitKraken-style `GitTree` + `fast-check` lane tests                                                                                                     |
+|                                                     | 7.6 | `SessionBadge` (live green dot, `Expired` badge, preview popover, link picker, Resume in Terminal & RTL tests)                                          |
+|                                                     | 7.7 | `Cmd+K` `CommandPalette`, settings dialog & Playwright E2E suite                                                                                        |
+| **Phase 8 — Mutation Testing & Release**            | 8.1 | `cargo-mutants` + StrykerJS + `mutation-tests.yml`                                                                                                      |
+|                                                     | 8.2 | `release.yml` (unsigned-first macOS & Windows installers) + `actions.lock` update + full verification                                                   |
