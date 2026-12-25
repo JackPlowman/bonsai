@@ -1,4 +1,8 @@
+pub mod repo;
+
 use serde::{Deserialize, Serialize};
+
+pub use repo::{BranchSessionLink, RepoRecord, SessionProvider, UserSettings};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
