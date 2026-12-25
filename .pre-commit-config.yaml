@@ -13,16 +13,20 @@ repos:
       - id: check-merge-conflict
         name: Check Merge Conflicts
         description: Detects merge conflict markers in files
+        priority: 0
       - id: check-case-conflict
         name: Check Case Conflicts
         description: Detects files that would conflict on case-insensitive filesystems
+        priority: 0
       - id: check-added-large-files
         name: Check Added Large Files
         description: Prevents adding large files to the repository
         args: [--maxkb=1024]
+        priority: 0
       - id: detect-private-key
         name: Detect Private Key
         description: Detects private keys that may have been added to the repository
+        priority: 0
   - repo: https://github.com/gitleaks/gitleaks
     rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e # frozen: v8.30.1
     hooks:
@@ -30,6 +34,7 @@ repos:
         name: Gitleaks - Secret Detection
         description: Scan for secrets using Gitleaks
         language_version: "go1.27.4"
+        priority: 0
   - repo: https://github.com/trufflesecurity/trufflehog
     rev: 1b6c76a75e7c73c7b84fab503cc15fe4d3b1a821 # frozen: v3.100.2
     hooks:
@@ -37,18 +42,21 @@ repos:
         name: TruffleHog - Secret Detection
         description: Detect secrets in git history using TruffleHog
         language_version: "go1.27.4"
+        priority: 0
   - repo: https://github.com/rhysd/actionlint
     rev: 914e7df21a07ef503a81201c76d2b11c789d3fca # frozen: v1.7.12
     hooks:
       - id: actionlint
         name: Actionlint
         description: Linter for GitHub Actions workflow files
+        priority: 0
   - repo: https://github.com/editorconfig-checker/editorconfig-checker.python
     rev: e8b4e28241a9ae8296ba6e4a491b5da4eda73283 # frozen: 3.11.1
     hooks:
       - id: editorconfig-checker
         name: EditorConfig Checker
         description: Validates files against .editorconfig rules
+        priority: 0
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
     rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8 # frozen: v1.33.1
     hooks:
@@ -56,6 +64,25 @@ repos:
         name: Zizmor
         description: "Find security issues in GitHub Actions CI/CD setups"
         args: ["--persona=auditor"]
+        priority: 0
+  - repo: https://github.com/adrienverge/yamllint
+    rev: cba56bcde1fdd01c1deb3f945e69764c291a6530 # frozen: v1.38.0
+    hooks:
+      - id: yamllint
+        name: Yamllint
+        description: Lint YAML files strictly
+        args: ["--strict", "-c", ".github/tool-configurations/.yaml-lint.yml"]
+        exclude: "^\\.github/workflows/actions\\.lock$"
+        priority: 0
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: d4df4cec471ce155946474590d7b95920f623ccb # frozen: v0.24.2
+    hooks:
+      - id: markdownlint-cli2
+        name: Markdownlint
+        description: Lint Markdown files using markdownlint-cli2
+        args:
+          ["--config", ".github/tool-configurations/.markdownlint-cli2.jsonc"]
+        priority: 0
   - repo: local
     hooks:
       - id: prettier
@@ -67,6 +94,7 @@ repos:
         args: ["--check"]
         files: "(?i)(\\.(md|markdown|ya?ml|json)$|^(README|LICENSE|CONTRIBUTING|CODE_OF_CONDUCT|SECURITY|SUPPORT)(\\.md)?$)"
         exclude: "^(frontend/|\\.github/workflows/actions\\.lock$)"
+        priority: 0
       - id: justfile-format-check
         name: Justfile Format Check
         language: python
@@ -76,6 +104,7 @@ repos:
         args: ["format-check"]
         files: "(?i)(^justfile$|\\.just$)"
         pass_filenames: false
+        priority: 0
       - id: actions-lock
         name: Verify Actions Lockfile Coverage
         language: golang
@@ -85,3 +114,4 @@ repos:
           - github.com/github/gh-actions-lock/cmd/gh-actions-lock@v0.4.1
         files: '^\.github/workflows/(.*\.ya?ml|actions\.lock)$|(^|/)action\.ya?ml$'
         pass_filenames: false
+        priority: 0
