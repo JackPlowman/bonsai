@@ -269,8 +269,12 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Normalize Git config for TruffleHog
+        run: |
+          git config --unset extensions.objectformat || true
+          git config core.repositoryformatversion 0
       - name: Secret Scanning
-        uses: trufflesecurity/trufflehog@3bd2b5887eb0efb8fa18bfd1d296032924e4ffdc # v3.99.9
+        uses: trufflesecurity/trufflehog@1b6c76a75e7c73c7b84fab503cc15fe4d3b1a821 # v3.100.2
         with:
           extra_args: --results=verified,unknown
 
@@ -306,7 +310,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Run zizmor
-        uses: zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd # v0.8.1
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
         with:
           persona: auditor
-          version: 1.32.0
+          version: 1.33.1
