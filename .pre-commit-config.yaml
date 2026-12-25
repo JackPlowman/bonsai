@@ -31,7 +31,7 @@ repos:
         description: Scan for secrets using Gitleaks
         language_version: "go1.27.4"
   - repo: https://github.com/trufflesecurity/trufflehog
-    rev: 3bd2b5887eb0efb8fa18bfd1d296032924e4ffdc # frozen: v3.99.9
+    rev: 1b6c76a75e7c73c7b84fab503cc15fe4d3b1a821 # frozen: v3.100.2
     hooks:
       - id: trufflehog
         name: TruffleHog - Secret Detection
@@ -50,7 +50,7 @@ repos:
         name: EditorConfig Checker
         description: Validates files against .editorconfig rules
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: 06a39750ec31860bb44f2acf67182c40016cd1e7 # frozen: v1.32.0
+    rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8 # frozen: v1.33.1
     hooks:
       - id: zizmor
         name: Zizmor
