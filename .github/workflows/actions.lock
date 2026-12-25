@@ -11,6 +11,11 @@ workflows:
         - 'github/codeql-action@33d7b85da1a04171e211befe2c739303b9a4c066'
         - 'j178/prek-action@44924fe9ef4a6f88253c4b6b1bf11c689d3ce53d'
         - 'umbrelladocs/action-linkspector@568ec8d29fa92b31fd9ea5381e155c51e922af83'
+    '.github/workflows/pull-request-tasks.yml':
+        - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+        - 'actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294'
+        - 'actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13'
+        - 'pascalgn/size-label-action@56b489b027932ec0cf60438a1a5f1a19c8fc71ff'
     '.github/workflows/verify-actions-lock.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
 dependencies:
@@ -34,6 +39,16 @@ dependencies:
         commit: 'sha1-8e8c483db84b4bee98b60c0593521ed34d9990e8'
         owner_id: 44036562
         repo_id: 197814629
+    'actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294':
+        ref: 'v5.0.0'
+        commit: 'sha1-a1d282b36b6f3519aa1f3fc636f609c47dddb294'
+        owner_id: 44036562
+        repo_id: 476372928
+    'actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13':
+        ref: 'v7.0.0'
+        commit: 'sha1-bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13'
+        owner_id: 44036562
+        repo_id: 177139928
     'actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444':
         ref: 'v5.0.0'
         commit: 'sha1-a0853c24544627f65ddf259abe73b1d18a591444'
@@ -82,6 +97,11 @@ dependencies:
         commit: 'sha1-44924fe9ef4a6f88253c4b6b1bf11c689d3ce53d'
         owner_id: 10510431
         repo_id: 1052387486
+    'pascalgn/size-label-action@56b489b027932ec0cf60438a1a5f1a19c8fc71ff':
+        ref: 'v0.5.7'
+        commit: 'sha1-56b489b027932ec0cf60438a1a5f1a19c8fc71ff'
+        owner_id: 432333
+        repo_id: 167853969
     'reviewdog/action-setup@d8a7baabd7f3e8544ee4dbde3ee41d0011c3a93f':
         ref: 'v1.5.0'
         commit: 'sha1-d8a7baabd7f3e8544ee4dbde3ee41d0011c3a93f'
