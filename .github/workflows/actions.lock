@@ -16,6 +16,9 @@ workflows:
         - 'actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294'
         - 'actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13'
         - 'pascalgn/size-label-action@56b489b027932ec0cf60438a1a5f1a19c8fc71ff'
+    '.github/workflows/sync-labels.yml':
+        - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+        - 'micnncim/action-label-syncer@3abd5ab72fda571e69fffd97bd4e0033dd5f495c'
     '.github/workflows/verify-actions-lock.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
 dependencies:
@@ -97,6 +100,11 @@ dependencies:
         commit: 'sha1-44924fe9ef4a6f88253c4b6b1bf11c689d3ce53d'
         owner_id: 10510431
         repo_id: 1052387486
+    'micnncim/action-label-syncer@3abd5ab72fda571e69fffd97bd4e0033dd5f495c':
+        ref: 'v1.3.0'
+        commit: 'sha1-3abd5ab72fda571e69fffd97bd4e0033dd5f495c'
+        owner_id: 21333876
+        repo_id: 214834296
     'pascalgn/size-label-action@56b489b027932ec0cf60438a1a5f1a19c8fc71ff':
         ref: 'v0.5.7'
         commit: 'sha1-56b489b027932ec0cf60438a1a5f1a19c8fc71ff'
