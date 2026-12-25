@@ -26,6 +26,13 @@ repos:
         name: Gitleaks - Secret Detection
         description: Scan for secrets using Gitleaks
         language_version: "go1.27.4"
+  - repo: https://github.com/trufflesecurity/trufflehog
+    rev: 3bd2b5887eb0efb8fa18bfd1d296032924e4ffdc # frozen: v3.99.9
+    hooks:
+      - id: trufflehog
+        name: TruffleHog - Secret Detection
+        description: Detect secrets in git history using TruffleHog
+        language_version: "go1.27.4"
   - repo: https://github.com/rhysd/actionlint
     rev: 914e7df21a07ef503a81201c76d2b11c789d3fca # frozen: v1.7.12
     hooks:
