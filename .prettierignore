@@ -1,0 +1,6 @@
+frontend/
+backend/target/
+backend/Cargo.lock
+docs/diagrams/
+.github/workflows/actions.lock
+LICENSE
