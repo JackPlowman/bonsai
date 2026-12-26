@@ -1,0 +1,53 @@
+use std::path::Path;
+
+use tauri::State;
+use tokio::task::JoinSet;
+
+use crate::db::Database;
+use crate::error::AppError;
+use crate::git::branches::scan_repository;
+use crate::git::GitRunner;
+use crate::models::RepoScanResult;
+
+#[tauri::command]
+pub async fn scan_repo(
+    repo_id: String,
+    db: State<'_, Database>,
+) -> Result<RepoScanResult, AppError> {
+    let repo = db.get_repo(repo_id).await?;
+    let settings = db.get_settings().await?;
+    scan_repository(&repo, settings.stale_threshold_days).await
+}
+
+#[tauri::command]
+pub async fn scan_all_repos(db: State<'_, Database>) -> Result<Vec<RepoScanResult>, AppError> {
+    let repos = db.list_repos().await?;
+    let settings = db.get_settings().await?;
+    let stale_days = settings.stale_threshold_days;
+
+    let mut set = JoinSet::new();
+    for repo in repos {
+        set.spawn(async move { scan_repository(&repo, stale_days).await });
+    }
+
+    let mut results = Vec::new();
+    while let Some(joined) = set.join_next().await {
+        if let Ok(Ok(scan)) = joined {
+            results.push(scan);
+        }
+    }
+    results.sort_by_key(|a| a.repo_name.to_lowercase());
+    Ok(results)
+}
+
+/// Explicitly trigger `git fetch --prune` (manual/opt-in only) and return a fresh scan.
+#[tauri::command]
+pub async fn fetch_repo(
+    repo_id: String,
+    db: State<'_, Database>,
+) -> Result<RepoScanResult, AppError> {
+    let repo = db.get_repo(repo_id).await?;
+    let settings = db.get_settings().await?;
+    GitRunner::fetch_prune(Path::new(&repo.path)).await?;
+    scan_repository(&repo, settings.stale_threshold_days).await
+}

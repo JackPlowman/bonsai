@@ -1,0 +1,54 @@
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum BranchStatus {
+    Active,
+    Merged,
+    Gone,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WorktreeInfo {
+    pub path: String,
+    pub branch: Option<String>,
+    pub head_sha: Option<String>,
+    pub is_bare: bool,
+    pub is_detached: bool,
+    pub is_dirty: bool,
+    pub uncommitted_count: usize,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BranchInfo {
+    pub name: String,
+    pub is_current: bool,
+    pub is_base: bool,
+    pub upstream: Option<String>,
+    pub upstream_gone: bool,
+    pub ahead: u32,
+    pub behind: u32,
+    pub last_commit_sha: String,
+    pub last_commit_date: String,
+    pub last_commit_timestamp: i64,
+    pub last_commit_subject: String,
+    pub status: BranchStatus,
+    pub is_stale: bool,
+    pub worktree_path: Option<String>,
+    pub worktree_dirty: bool,
+    pub uncommitted_count: usize,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RepoScanResult {
+    pub repo_id: String,
+    pub repo_name: String,
+    pub repo_path: String,
+    pub base_branch: String,
+    pub stale_threshold_days: u32,
+    pub branches: Vec<BranchInfo>,
+    pub worktrees: Vec<WorktreeInfo>,
+}

@@ -1,3 +1,4 @@
+pub mod git;
 pub mod repos;
 
 use std::path::Path;
