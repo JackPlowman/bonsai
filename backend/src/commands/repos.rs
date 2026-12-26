@@ -8,6 +8,7 @@ use crate::db::Database;
 use crate::error::AppError;
 use crate::git::GitRunner;
 use crate::models::{RepoRecord, UserSettings};
+use crate::watcher::RepoWatcher;
 
 /// Resolve the Git repository root for `path` and normalize it via `dunce::canonicalize`.
 pub async fn resolve_repo_root(path: &Path) -> Result<String, AppError> {
@@ -118,12 +119,23 @@ pub async fn check_repos_accessible(repos: Vec<RepoRecord>) -> Vec<(String, bool
 }
 
 #[tauri::command]
-pub async fn add_repo(path: String, db: State<'_, Database>) -> Result<RepoRecord, AppError> {
-    add_repo_impl(&path, &db).await
+pub async fn add_repo(
+    path: String,
+    db: State<'_, Database>,
+    watcher: State<'_, RepoWatcher>,
+) -> Result<RepoRecord, AppError> {
+    let record = add_repo_impl(&path, &db).await?;
+    let _ = watcher.watch_repo(&record.id, Path::new(&record.path));
+    Ok(record)
 }
 
 #[tauri::command]
-pub async fn remove_repo(repo_id: String, db: State<'_, Database>) -> Result<(), AppError> {
+pub async fn remove_repo(
+    repo_id: String,
+    db: State<'_, Database>,
+    watcher: State<'_, RepoWatcher>,
+) -> Result<(), AppError> {
+    watcher.unwatch_repo(&repo_id);
     db.delete_repo(repo_id).await
 }
 
