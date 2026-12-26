@@ -7,6 +7,7 @@ use crate::error::AppError;
 use crate::git::worktree::list_worktrees_with_status;
 use crate::models::{AiSession, BranchSessionLink, SessionPreview, SessionProvider};
 use crate::sessions::linking::{discover_and_merge_sessions, load_session_preview};
+use crate::terminal::{launch_terminal, validate_session_id};
 
 #[tauri::command]
 pub async fn discover_sessions(
@@ -77,4 +78,25 @@ pub async fn unlink_session(
 ) -> Result<(), AppError> {
     db.delete_session_link(repo_id, branch_name, provider, session_id)
         .await
+}
+
+#[tauri::command]
+pub async fn resume_session_in_terminal(
+    provider: SessionProvider,
+    session_id: String,
+    cwd: String,
+    terminal: Option<String>,
+    db: State<'_, Database>,
+) -> Result<(), AppError> {
+    let _ = validate_session_id(&session_id)?;
+    let selected_terminal = match terminal {
+        Some(value) if !value.trim().is_empty() => value,
+        _ => db.get_settings().await?.preferred_terminal,
+    };
+
+    tokio::task::spawn_blocking(move || {
+        launch_terminal(&selected_terminal, &cwd, provider, &session_id)
+    })
+    .await
+    .map_err(|err| AppError::Internal(format!("Terminal launcher task failed: {err}")))?
 }
