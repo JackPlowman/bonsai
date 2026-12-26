@@ -1,56 +1,63 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { healthCheck } from "@/api/client";
+import * as api from "@/api/client";
 import { App } from "@/App";
+import {
+  mockCommits,
+  mockPrStatuses,
+  mockRepos,
+  mockScans,
+  mockSessions,
+  mockSettings,
+} from "@/test/mockFixtures";
 
 vi.mock("@/api/client", () => ({
-  healthCheck: vi.fn(),
+  listRepos: vi.fn(),
+  getSettings: vi.fn(),
+  scanRepo: vi.fn(),
+  getPrStatuses: vi.fn(),
+  getGitTree: vi.fn(),
+  discoverSessions: vi.fn(),
+  fetchRepo: vi.fn(),
+  pickRepoFolder: vi.fn(),
+  addRepo: vi.fn(),
+  removeRepo: vi.fn(),
+  updateRepoBaseBranch: vi.fn(),
+  updateSettings: vi.fn(),
+  onRepoUpdated: vi.fn().mockResolvedValue(() => undefined),
 }));
 
-const mockHealthCheck = vi.mocked(healthCheck);
-
-describe("App", () => {
+describe("App shell", () => {
   beforeEach(() => {
-    mockHealthCheck.mockReset();
-  });
-
-  it("renders connected backend status after health_check resolves", async () => {
-    mockHealthCheck.mockResolvedValueOnce({
-      status: "ok",
-      version: "0.1.0",
-      platform: "windows",
+    vi.clearAllMocks();
+    vi.mocked(api.listRepos).mockResolvedValue(mockRepos);
+    vi.mocked(api.getSettings).mockResolvedValue(mockSettings);
+    vi.mocked(api.scanRepo).mockImplementation(async (id) => {
+      const scan = mockScans[id];
+      if (!scan) {
+        throw new Error(`Missing mock scan for ${id}`);
+      }
+      return scan;
     });
-
-    render(<App />);
-
-    expect(screen.getByText("Checking...")).toBeInTheDocument();
-    expect(await screen.findByText("Connected")).toBeInTheDocument();
-    expect(screen.getByText("ok")).toBeInTheDocument();
-    expect(screen.getByText("v0.1.0")).toBeInTheDocument();
-    expect(screen.getByText("windows")).toBeInTheDocument();
+    vi.mocked(api.getPrStatuses).mockImplementation(async (id) => {
+      return mockPrStatuses[id] ?? { available: true, reason: null, pullRequests: [] };
+    });
+    vi.mocked(api.getGitTree).mockImplementation(async (id) => mockCommits[id] ?? []);
+    vi.mocked(api.discoverSessions).mockImplementation(async (id) => mockSessions[id] ?? []);
   });
 
-  it("shows error state and recovers when Retry is clicked", async () => {
+  it("loads repositories and switches active repo when clicked in RepoSidebar", async () => {
     const user = userEvent.setup();
-    mockHealthCheck.mockRejectedValueOnce(new Error("Backend unreachable")).mockResolvedValueOnce({
-      status: "ok",
-      version: "0.1.0",
-      platform: "macos",
-    });
-
     render(<App />);
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Backend unreachable");
-    expect(screen.getByText("Disconnected")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "bonsai" })).toBeInTheDocument();
+    expect(await screen.findByText("6 local branches")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Retry" }));
+    await user.click(screen.getByRole("button", { name: "api-gateway" }));
 
-    await waitFor(() => {
-      expect(screen.getByText("Connected")).toBeInTheDocument();
-    });
-    expect(screen.getByText("macos")).toBeInTheDocument();
-    expect(mockHealthCheck).toHaveBeenCalledTimes(2);
+    expect(await screen.findByRole("heading", { name: "api-gateway" })).toBeInTheDocument();
+    expect(await screen.findByText("2 local branches")).toBeInTheDocument();
   });
 });

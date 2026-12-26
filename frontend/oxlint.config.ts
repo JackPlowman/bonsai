@@ -31,6 +31,16 @@ export default defineConfig({
             message:
               "Import Tauri IPC wrappers from '@/api/client' instead of '@tauri-apps/api/core'.",
           },
+          {
+            name: "@tauri-apps/api/event",
+            message:
+              "Import Tauri event wrappers from '@/api/client' instead of '@tauri-apps/api/event'.",
+          },
+          {
+            name: "@tauri-apps/plugin-dialog",
+            message:
+              "Import native dialog helpers from '@/api/client' instead of '@tauri-apps/plugin-dialog'.",
+          },
         ],
       },
     ],

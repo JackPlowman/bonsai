@@ -1,164 +1,209 @@
-import { useCallback, useEffect, useState } from "react";
-
-import { AlertCircle, CheckCircle2, Loader2, RefreshCw, Sprout, Terminal } from "lucide-react";
+import {
+  CloudDownload,
+  GitBranch,
+  Loader2,
+  RefreshCw,
+  Search,
+  Settings,
+  Sprout,
+} from "lucide-react";
+import { Group, Panel, Separator } from "react-resizable-panels";
 import { Toaster } from "sonner";
 
-import { healthCheck } from "@/api/client";
+import { RepoSidebar } from "@/components/RepoSidebar/RepoSidebar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import type { HealthStatus } from "@/types/ipc";
-
-type HealthState =
-  | { kind: "loading" }
-  | { kind: "connected"; data: HealthStatus }
-  | { kind: "error"; message: string };
+import { useBonsaiStore } from "@/store/useBonsaiStore";
 
 export function App() {
-  const [health, setHealth] = useState<HealthState>({ kind: "loading" });
-
-  const loadHealth = useCallback(async () => {
-    setHealth({ kind: "loading" });
-    try {
-      const data = await healthCheck();
-      setHealth({ kind: "connected", data });
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Failed to connect to the Bonsai backend.";
-      setHealth({ kind: "error", message });
-    }
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    void healthCheck()
-      .then((data) => {
-        if (!cancelled) {
-          setHealth({ kind: "connected", data });
-        }
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) {
-          const message =
-            error instanceof Error ? error.message : "Failed to connect to the Bonsai backend.";
-          setHealth({ kind: "error", message });
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const store = useBonsaiStore();
+  const selectedRepo = store.repos.find((r) => r.id === store.selectedRepoId) ?? null;
+  const selectedScan = selectedRepo ? (store.scansByRepoId[selectedRepo.id] ?? null) : null;
+  const selectedCommits = selectedRepo ? (store.gitTreesByRepoId[selectedRepo.id] ?? []) : [];
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-6 text-foreground">
-      <div className="w-full max-w-lg space-y-6">
-        <header className="flex items-center gap-3.5">
-          <div className="flex size-12 items-center justify-center rounded-xl border border-primary/30 bg-primary/15 text-primary shadow-sm">
-            <Sprout className="size-6" aria-hidden="true" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Bonsai</h1>
-            <p className="text-sm text-muted-foreground">
-              Cross-platform Git worktree, branch cleanup &amp; AI session manager
-            </p>
-          </div>
-        </header>
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground">
+      <Group orientation="horizontal" className="h-full w-full">
+        <Panel defaultSize="22%" minSize="16%" maxSize="36%">
+          <RepoSidebar
+            repos={store.repos}
+            selectedRepoId={store.selectedRepoId}
+            scansByRepoId={store.scansByRepoId}
+            refreshingRepoId={store.refreshingRepoId}
+            onSelectRepo={store.selectRepo}
+            onAddRepo={() => {
+              void store.addRepoFromPicker();
+            }}
+            onRefreshRepo={(repoId) => {
+              void store.refreshRepo(repoId);
+            }}
+            onRemoveRepo={(repoId) => {
+              void store.removeRepoById(repoId);
+            }}
+          />
+        </Panel>
 
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between gap-4">
-              <CardTitle className="flex items-center gap-2">
-                <Terminal className="size-4 text-muted-foreground" aria-hidden="true" />
-                Backend Connection
-              </CardTitle>
-              {health.kind === "loading" && (
-                <Badge variant="secondary">
-                  <Loader2 className="size-3 animate-spin" aria-hidden="true" />
-                  Checking...
-                </Badge>
-              )}
-              {health.kind === "connected" && (
-                <Badge variant="default">
-                  <CheckCircle2 className="size-3" aria-hidden="true" />
-                  Connected
-                </Badge>
-              )}
-              {health.kind === "error" && (
-                <Badge variant="destructive">
-                  <AlertCircle className="size-3" aria-hidden="true" />
-                  Disconnected
-                </Badge>
-              )}
-            </div>
-            <CardDescription>
-              Verifies typed IPC communication with the Tauri v2 Rust backend.
-            </CardDescription>
-          </CardHeader>
+        <Separator className="w-px bg-border transition-colors hover:bg-primary/60 data-[resize-handle-active]:bg-primary" />
 
-          <CardContent>
-            {health.kind === "loading" && (
-              <p className="text-sm text-muted-foreground">
-                Invoking <code className="font-mono text-xs text-foreground">health_check</code>...
-              </p>
-            )}
-
-            {health.kind === "connected" && (
-              <dl className="grid grid-cols-3 gap-3">
-                <div className="rounded-lg border border-border bg-background/60 p-3">
-                  <dt className="text-xs text-muted-foreground">Status</dt>
-                  <dd className="mt-1 font-mono text-sm font-medium text-primary">
-                    {health.data.status}
-                  </dd>
+        <Panel defaultSize="78%" minSize="50%">
+          <div className="flex h-full flex-col overflow-hidden">
+            <header className="flex shrink-0 items-center justify-between gap-4 border-b border-border bg-card/40 px-4 py-2.5">
+              {selectedRepo ? (
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <h1 className="truncate text-base font-semibold tracking-tight">
+                        {selectedRepo.name}
+                      </h1>
+                      <Badge variant="secondary" className="font-mono text-[11px]">
+                        <GitBranch className="size-3" aria-hidden="true" />
+                        {selectedRepo.baseBranch}
+                      </Badge>
+                    </div>
+                    <p className="truncate font-mono text-[11px] text-muted-foreground">
+                      {selectedRepo.path}
+                    </p>
+                  </div>
                 </div>
-                <div className="rounded-lg border border-border bg-background/60 p-3">
-                  <dt className="text-xs text-muted-foreground">Version</dt>
-                  <dd className="mt-1 font-mono text-sm font-medium">v{health.data.version}</dd>
-                </div>
-                <div className="rounded-lg border border-border bg-background/60 p-3">
-                  <dt className="text-xs text-muted-foreground">Platform</dt>
-                  <dd className="mt-1 font-mono text-sm font-medium capitalize">
-                    {health.data.platform}
-                  </dd>
-                </div>
-              </dl>
-            )}
+              ) : (
+                <h1 className="text-base font-semibold tracking-tight">Bonsai</h1>
+              )}
 
-            {health.kind === "error" && (
+              <div className="flex shrink-0 items-center gap-2">
+                {selectedRepo && (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={store.refreshingRepoId === selectedRepo.id}
+                      onClick={() => {
+                        void store.refreshRepo(selectedRepo.id);
+                      }}
+                    >
+                      <RefreshCw
+                        className={
+                          store.refreshingRepoId === selectedRepo.id ? "animate-spin" : undefined
+                        }
+                        aria-hidden="true"
+                      />
+                      Refresh
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={store.fetchingRepoId === selectedRepo.id}
+                      onClick={() => {
+                        void store.fetchRepoPrune(selectedRepo.id);
+                      }}
+                      title="Manually run git fetch --prune"
+                    >
+                      <CloudDownload
+                        className={
+                          store.fetchingRepoId === selectedRepo.id ? "animate-pulse" : undefined
+                        }
+                        aria-hidden="true"
+                      />
+                      Fetch
+                    </Button>
+                  </>
+                )}
+
+                <Button variant="ghost" size="sm" aria-label="Command palette" disabled>
+                  <Search className="size-3.5" aria-hidden="true" />
+                  <span className="font-mono text-[11px] text-muted-foreground">Ctrl+K</span>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-8"
+                  aria-label="Settings"
+                  disabled
+                >
+                  <Settings className="size-4" aria-hidden="true" />
+                </Button>
+              </div>
+            </header>
+
+            {store.error && (
               <div
                 role="alert"
-                className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+                className="border-b border-destructive/40 bg-destructive/10 px-4 py-2 text-xs text-destructive"
               >
-                {health.message}
+                {store.error}
               </div>
             )}
-          </CardContent>
 
-          <CardFooter className="justify-between border-t border-border/70 pt-4">
-            <span className="text-xs text-muted-foreground">Phase 7.1 Frontend Scaffold</span>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={health.kind === "loading"}
-              onClick={() => {
-                void loadHealth();
-              }}
-            >
-              <RefreshCw
-                className={health.kind === "loading" ? "animate-spin" : undefined}
-                aria-hidden="true"
-              />
-              Retry
-            </Button>
-          </CardFooter>
-        </Card>
-      </div>
+            {store.loading ? (
+              <div className="flex flex-1 items-center justify-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                Loading repositories...
+              </div>
+            ) : !selectedRepo ? (
+              <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
+                <div className="mb-3 flex size-12 items-center justify-center rounded-xl border border-primary/30 bg-primary/15 text-primary">
+                  <Sprout className="size-6" aria-hidden="true" />
+                </div>
+                <h2 className="text-lg font-semibold">Welcome to Bonsai</h2>
+                <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+                  Add a local Git repository to inspect branches, worktrees, commit history, and
+                  linked AI sessions.
+                </p>
+                <Button
+                  className="mt-4"
+                  onClick={() => {
+                    void store.addRepoFromPicker();
+                  }}
+                >
+                  Add Repository
+                </Button>
+              </div>
+            ) : (
+              <Group orientation="vertical" className="flex-1 overflow-hidden">
+                <Panel defaultSize="55%" minSize="25%">
+                  <section
+                    aria-label="Branches workspace"
+                    className="flex h-full flex-col overflow-auto p-4"
+                  >
+                    <div className="mb-3 flex items-center justify-between">
+                      <h2 className="text-sm font-semibold">Branches</h2>
+                      <span className="text-xs text-muted-foreground">
+                        {selectedScan
+                          ? `${selectedScan.branches.length} local branches`
+                          : "Scanning..."}
+                      </span>
+                    </div>
+                    <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
+                      Branch table workspace ready for PR 7.3 ({selectedScan?.branches.length ?? 0}{" "}
+                      branches loaded).
+                    </div>
+                  </section>
+                </Panel>
+
+                <Separator className="h-px bg-border transition-colors hover:bg-primary/60 data-[resize-handle-active]:bg-primary" />
+
+                <Panel defaultSize="45%" minSize="20%">
+                  <section
+                    aria-label="Active Git tree"
+                    className="flex h-full flex-col overflow-auto p-4"
+                  >
+                    <div className="mb-3 flex items-center justify-between">
+                      <h2 className="text-sm font-semibold">Git Tree</h2>
+                      <span className="text-xs text-muted-foreground">
+                        {selectedCommits.length} commits
+                      </span>
+                    </div>
+                    <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
+                      Interactive commit graph ready for PR 7.5 ({selectedCommits.length} commits
+                      loaded).
+                    </div>
+                  </section>
+                </Panel>
+              </Group>
+            )}
+          </div>
+        </Panel>
+      </Group>
+
       <Toaster theme="dark" position="bottom-right" />
     </div>
   );
