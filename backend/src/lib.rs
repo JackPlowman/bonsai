@@ -7,6 +7,7 @@ pub mod git;
 pub mod github;
 pub mod models;
 pub mod sessions;
+pub mod terminal;
 
 use tauri::Manager;
 
@@ -41,6 +42,7 @@ pub fn run() {
             commands::sessions::get_session_preview,
             commands::sessions::link_session,
             commands::sessions::unlink_session,
+            commands::sessions::resume_session_in_terminal,
         ])
         .run(tauri::generate_context!());
 
