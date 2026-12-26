@@ -4,6 +4,7 @@ pub mod commands;
 pub mod db;
 pub mod error;
 pub mod git;
+pub mod github;
 pub mod models;
 
 use tauri::Manager;
@@ -34,6 +35,7 @@ pub fn run() {
             commands::git::delete_branches,
             commands::git::restore_branch,
             commands::git::get_git_tree,
+            commands::git::get_pr_statuses,
         ])
         .run(tauri::generate_context!());
 

@@ -9,8 +9,10 @@ use crate::git::branches::scan_repository;
 use crate::git::dag::get_git_tree_impl;
 use crate::git::delete::{delete_branches_impl, restore_branch_impl};
 use crate::git::GitRunner;
+use crate::github::fetch_pr_statuses;
 use crate::models::{
-    CommitNode, DeleteBranchRequest, DeleteBranchesResult, RepoScanResult, RestoredBranch,
+    CommitNode, DeleteBranchRequest, DeleteBranchesResult, PrStatusResponse, RepoScanResult,
+    RestoredBranch,
 };
 
 #[tauri::command]
@@ -86,4 +88,14 @@ pub async fn get_git_tree(
 ) -> Result<Vec<CommitNode>, AppError> {
     let repo = db.get_repo(repo_id).await?;
     get_git_tree_impl(&repo, limit).await
+}
+
+#[tauri::command]
+pub async fn get_pr_statuses(
+    repo_id: String,
+    db: State<'_, Database>,
+) -> Result<PrStatusResponse, AppError> {
+    let repo = db.get_repo(repo_id).await?;
+    let settings = db.get_settings().await?;
+    Ok(fetch_pr_statuses(Path::new(&repo.path), settings.show_pr_badges).await)
 }

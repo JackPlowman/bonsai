@@ -113,3 +113,22 @@ pub struct CommitNode {
     pub relative_date: String,
     pub timestamp: i64,
 }
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PrStatus {
+    pub branch_name: String,
+    pub number: u64,
+    pub state: String,
+    pub url: String,
+    pub review_decision: Option<String>,
+    pub is_draft: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PrStatusResponse {
+    pub available: bool,
+    pub reason: Option<String>,
+    pub pull_requests: Vec<PrStatus>,
+}
