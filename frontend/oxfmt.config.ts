@@ -10,6 +10,8 @@ export default defineConfig({
     "dist/**",
     "playwright-report/**",
     "test-results/**",
+    ".stryker-tmp/**",
+    "reports/**",
     "node_modules/**",
     "package-lock.json",
   ],
