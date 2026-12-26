@@ -1,5 +1,6 @@
 pub mod git;
 pub mod repo;
+pub mod session;
 
 use serde::{Deserialize, Serialize};
 
@@ -9,6 +10,7 @@ pub use git::{
     RestoredBranch, WorktreeInfo,
 };
 pub use repo::{BranchSessionLink, RepoRecord, SessionProvider, UserSettings};
+pub use session::{AiSession, SessionPreview, SessionPreviewMessage};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
