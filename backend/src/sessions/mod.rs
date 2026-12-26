@@ -1,5 +1,6 @@
 pub mod claude;
 pub mod gemini;
+pub mod linking;
 
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
