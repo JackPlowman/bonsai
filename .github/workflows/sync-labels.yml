@@ -1,0 +1,38 @@
+name: "Sync Labels"
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/tool-configurations/labels.yml
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+env:
+  FORCE_COLOR: 1
+
+jobs:
+  configure-labels:
+    name: Configure Labels
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write # For syncing repository labels
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Sync labels
+        uses: micnncim/action-label-syncer@3abd5ab72fda571e69fffd97bd4e0033dd5f495c # v1.3.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          manifest: .github/tool-configurations/labels.yml
