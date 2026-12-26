@@ -6,8 +6,9 @@ use tokio::task::JoinSet;
 use crate::db::Database;
 use crate::error::AppError;
 use crate::git::branches::scan_repository;
+use crate::git::delete::{delete_branches_impl, restore_branch_impl};
 use crate::git::GitRunner;
-use crate::models::RepoScanResult;
+use crate::models::{DeleteBranchRequest, DeleteBranchesResult, RepoScanResult, RestoredBranch};
 
 #[tauri::command]
 pub async fn scan_repo(
@@ -50,4 +51,26 @@ pub async fn fetch_repo(
     let settings = db.get_settings().await?;
     GitRunner::fetch_prune(Path::new(&repo.path)).await?;
     scan_repository(&repo, settings.stale_threshold_days).await
+}
+
+#[tauri::command]
+pub async fn delete_branches(
+    repo_id: String,
+    requests: Vec<DeleteBranchRequest>,
+    db: State<'_, Database>,
+) -> Result<DeleteBranchesResult, AppError> {
+    let repo = db.get_repo(repo_id).await?;
+    let settings = db.get_settings().await?;
+    delete_branches_impl(&repo, settings.stale_threshold_days, requests).await
+}
+
+#[tauri::command]
+pub async fn restore_branch(
+    repo_id: String,
+    name: String,
+    sha: String,
+    db: State<'_, Database>,
+) -> Result<RestoredBranch, AppError> {
+    let repo = db.get_repo(repo_id).await?;
+    restore_branch_impl(&repo, &name, &sha).await
 }

@@ -52,3 +52,34 @@ pub struct RepoScanResult {
     pub branches: Vec<BranchInfo>,
     pub worktrees: Vec<WorktreeInfo>,
 }
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DeleteBranchRequest {
+    pub name: String,
+    pub force: bool,
+    pub remove_worktree: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DeleteBranchOutcome {
+    pub name: String,
+    pub deleted: bool,
+    pub tip_sha: Option<String>,
+    pub removed_worktree: Option<String>,
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DeleteBranchesResult {
+    pub outcomes: Vec<DeleteBranchOutcome>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RestoredBranch {
+    pub name: String,
+    pub sha: String,
+}

@@ -1,4 +1,5 @@
 pub mod branches;
+pub mod delete;
 pub mod runner;
 pub mod worktree;
 
