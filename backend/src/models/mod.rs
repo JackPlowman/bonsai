@@ -5,7 +5,8 @@ use serde::{Deserialize, Serialize};
 
 pub use git::{
     BranchInfo, BranchStatus, CommitNode, CommitRef, CommitRefKind, DeleteBranchOutcome,
-    DeleteBranchRequest, DeleteBranchesResult, RepoScanResult, RestoredBranch, WorktreeInfo,
+    DeleteBranchRequest, DeleteBranchesResult, PrStatus, PrStatusResponse, RepoScanResult,
+    RestoredBranch, WorktreeInfo,
 };
 pub use repo::{BranchSessionLink, RepoRecord, SessionProvider, UserSettings};
 
