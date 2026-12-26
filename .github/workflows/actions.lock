@@ -5,15 +5,15 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/code-checks.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
-        - 'anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439'
+        - 'anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6'
         - 'aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25'
         - 'extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3'
-        - 'github/codeql-action@33d7b85da1a04171e211befe2c739303b9a4c066'
-        - 'j178/prek-action@44924fe9ef4a6f88253c4b6b1bf11c689d3ce53d'
+        - 'github/codeql-action@536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
+        - 'j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2'
         - 'umbrelladocs/action-linkspector@568ec8d29fa92b31fd9ea5381e155c51e922af83'
     '.github/workflows/pull-request-tasks.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
-        - 'actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294'
+        - 'actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec'
         - 'actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13'
         - 'pascalgn/size-label-action@56b489b027932ec0cf60438a1a5f1a19c8fc71ff'
     '.github/workflows/sync-labels.yml':
@@ -42,9 +42,9 @@ dependencies:
         commit: 'sha1-8e8c483db84b4bee98b60c0593521ed34d9990e8'
         owner_id: 44036562
         repo_id: 197814629
-    'actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294':
-        ref: 'v5.0.0'
-        commit: 'sha1-a1d282b36b6f3519aa1f3fc636f609c47dddb294'
+    'actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec':
+        ref: 'v5.0.1'
+        commit: 'sha1-bbc44d14a204704ccc493733616cd1e93a0321ec'
         owner_id: 44036562
         repo_id: 476372928
     'actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13':
@@ -57,9 +57,9 @@ dependencies:
         commit: 'sha1-a0853c24544627f65ddf259abe73b1d18a591444'
         owner_id: 44036562
         repo_id: 189476904
-    'anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439':
-        ref: 'v7.4.2'
-        commit: 'sha1-27805bf3b4e84b4a5c980df22ed233c00390a439'
+    'anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6':
+        ref: 'v7.4.3'
+        commit: 'sha1-11983a512817154c80a9db660c1a184be7513ed6'
         owner_id: 16208487
         repo_id: 212692077
     'aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514':
@@ -90,14 +90,14 @@ dependencies:
         repo_id: 258510356
         uses:
             - 'extractions/setup-crate@0551596312d4008a6dfbc4d3c38fa20eaef46d2d'
-    'github/codeql-action@33d7b85da1a04171e211befe2c739303b9a4c066':
-        ref: 'v4.39.3'
-        commit: 'sha1-33d7b85da1a04171e211befe2c739303b9a4c066'
+    'github/codeql-action@536ab0cf61cdc964bbc218ac93b5274e7c297b2c':
+        ref: 'v4.39.7'
+        commit: 'sha1-536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
         owner_id: 9919
         repo_id: 259445878
-    'j178/prek-action@44924fe9ef4a6f88253c4b6b1bf11c689d3ce53d':
-        ref: 'v3.1.0'
-        commit: 'sha1-44924fe9ef4a6f88253c4b6b1bf11c689d3ce53d'
+    'j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2':
+        ref: 'v3.1.2'
+        commit: 'sha1-ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2'
         owner_id: 10510431
         repo_id: 1052387486
     'micnncim/action-label-syncer@3abd5ab72fda571e69fffd97bd4e0033dd5f495c':
