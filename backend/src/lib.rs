@@ -37,6 +37,10 @@ pub fn run() {
             commands::git::restore_branch,
             commands::git::get_git_tree,
             commands::git::get_pr_statuses,
+            commands::sessions::discover_sessions,
+            commands::sessions::get_session_preview,
+            commands::sessions::link_session,
+            commands::sessions::unlink_session,
         ])
         .run(tauri::generate_context!());
 

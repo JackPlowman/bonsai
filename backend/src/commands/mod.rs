@@ -1,5 +1,6 @@
 pub mod git;
 pub mod repos;
+pub mod sessions;
 
 use std::path::Path;
 

@@ -127,6 +127,9 @@ mod tests {
         GitRunner::run_checked(seed.path(), &["config", "user.name", "Bonsai Test"])
             .await
             .unwrap();
+        GitRunner::run_checked(seed.path(), &["config", "commit.gpgsign", "false"])
+            .await
+            .unwrap();
         std::fs::write(seed.path().join("README.md"), "# seed\n").unwrap();
         GitRunner::run_checked(seed.path(), &["add", "README.md"])
             .await

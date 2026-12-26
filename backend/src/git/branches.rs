@@ -255,6 +255,9 @@ mod tests {
         GitRunner::run_checked(dir, &["config", "user.name", "Bonsai Test"])
             .await
             .unwrap();
+        GitRunner::run_checked(dir, &["config", "commit.gpgsign", "false"])
+            .await
+            .unwrap();
         std::fs::write(dir.join("README.md"), "# base\n").unwrap();
         GitRunner::run_checked(dir, &["add", "README.md"])
             .await
