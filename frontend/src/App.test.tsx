@@ -20,6 +20,8 @@ vi.mock("@/api/client", () => ({
   getPrStatuses: vi.fn(),
   getGitTree: vi.fn(),
   discoverSessions: vi.fn(),
+  deleteBranches: vi.fn(),
+  restoreBranch: vi.fn(),
   fetchRepo: vi.fn(),
   pickRepoFolder: vi.fn(),
   addRepo: vi.fn(),

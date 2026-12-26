@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import {
   columnVisibilityFeature,
@@ -16,8 +16,10 @@ import {
   type RowSelectionState,
   type SortingState,
 } from "@tanstack/react-table";
-import { ArrowUpDown, Clock, GitBranch, Search } from "lucide-react";
+import { ArrowUpDown, Clock, GitBranch, Search, Trash2 } from "lucide-react";
 
+import { DeleteBranchesDialog } from "@/components/BranchTable/DeleteBranchesDialog";
+import { getBranchDeletionBlockReason } from "@/components/BranchTable/deletionGuards";
 import { PrStatusPill } from "@/components/BranchTable/PrStatusPill";
 import { WorktreeBadge } from "@/components/BranchTable/WorktreeBadge";
 import { Badge } from "@/components/ui/badge";
@@ -26,7 +28,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import type { BranchInfo, PrStatus } from "@/types/ipc";
+import type { BranchInfo, DeleteBranchRequest, PrStatus } from "@/types/ipc";
 
 export type BranchFilter = "all" | "active" | "merged" | "gone" | "stale";
 
@@ -36,6 +38,7 @@ export interface BranchTableProps {
   showPrBadges: boolean;
   selectedBranchName: string | null;
   onSelectBranch: (branchName: string) => void;
+  onDeleteBranches?: (requests: DeleteBranchRequest[]) => Promise<void>;
 }
 
 const features = tableFeatures({
@@ -51,43 +54,9 @@ const features = tableFeatures({
 
 const columnHelper = createColumnHelper<typeof features, BranchInfo>();
 
-function isProtectedBranch(branch: BranchInfo): string | null {
-  if (branch.isBase) {
-    return "Base branch cannot be deleted";
-  }
-  if (branch.isCurrent) {
-    return "Currently checked-out branch cannot be deleted";
-  }
-  if (branch.worktreeDirty) {
-    return `Dirty worktree (${branch.uncommittedCount} uncommitted files) blocks deletion`;
-  }
-  return null;
-}
-
-function matchesFilter(branch: BranchInfo, filter: BranchFilter): boolean {
-  switch (filter) {
-    case "all":
-      return true;
-    case "active":
-      return branch.status === "active";
-    case "merged":
-      return branch.status === "merged";
-    case "gone":
-      return branch.status === "gone";
-    case "stale":
-      return branch.isStale;
-    default:
-      return false;
-  }
-}
-
-function SelectHeader() {
-  return <span className="sr-only">Select</span>;
-}
-
 function SelectCell({ row }: { row: Row<typeof features, BranchInfo> }) {
   const branch = row.original;
-  const blockReason = isProtectedBranch(branch);
+  const blockReason = getBranchDeletionBlockReason(branch);
   const checkbox = (
     <Checkbox
       aria-label={`Select branch ${branch.name}`}
@@ -206,9 +175,46 @@ function LastCommitCell({ branch }: { branch: BranchInfo }) {
   );
 }
 
+function ActionsCell({
+  branch,
+  onRequestDelete,
+}: {
+  branch: BranchInfo;
+  onRequestDelete: (branch: BranchInfo) => void;
+}) {
+  const blockReason = getBranchDeletionBlockReason(branch);
+  const button = (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="size-7 text-muted-foreground hover:text-destructive"
+      aria-label={`Delete branch ${branch.name}`}
+      disabled={blockReason !== null}
+      onClick={(event) => {
+        event.stopPropagation();
+        onRequestDelete(branch);
+      }}
+    >
+      <Trash2 className="size-3.5" aria-hidden="true" />
+    </Button>
+  );
+  if (!blockReason) {
+    return button;
+  }
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span className="inline-flex">{button}</span>
+      </TooltipTrigger>
+      <TooltipContent>{blockReason}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 function buildColumns(
   prByBranch: Map<string, PrStatus>,
   showPrBadges: boolean,
+  onRequestDelete: ((branch: BranchInfo) => void) | undefined,
 ): ColumnDef<typeof features, BranchInfo>[] {
   const selectCol = columnHelper.display({
     id: "select",
@@ -252,9 +258,41 @@ function buildColumns(
     cell: ({ row }) => <LastCommitCell branch={row.original} />,
   };
 
-  return showPrBadges
+  const actionsCol = columnHelper.display({
+    id: "actions",
+    header: () => <span className="sr-only">Actions</span>,
+    cell: ({ row }) =>
+      onRequestDelete ? (
+        <ActionsCell branch={row.original} onRequestDelete={onRequestDelete} />
+      ) : null,
+  });
+
+  const cols = showPrBadges
     ? [selectCol, nameCol, statusCol, trackingCol, prCol, lastCommitCol]
     : [selectCol, nameCol, statusCol, trackingCol, lastCommitCol];
+
+  return onRequestDelete ? [...cols, actionsCol] : cols;
+}
+
+function matchesFilter(branch: BranchInfo, filter: BranchFilter): boolean {
+  switch (filter) {
+    case "all":
+      return true;
+    case "active":
+      return branch.status === "active";
+    case "merged":
+      return branch.status === "merged";
+    case "gone":
+      return branch.status === "gone";
+    case "stale":
+      return branch.isStale;
+    default:
+      return false;
+  }
+}
+
+function SelectHeader() {
+  return <span className="sr-only">Select</span>;
 }
 
 export function BranchTable({
@@ -263,11 +301,14 @@ export function BranchTable({
   showPrBadges,
   selectedBranchName,
   onSelectBranch,
+  onDeleteBranches,
 }: BranchTableProps) {
   const [filter, setFilter] = useState<BranchFilter>("all");
   const [query, setQuery] = useState("");
   const [sorting, setSorting] = useState<SortingState>([{ id: "lastCommitTimestamp", desc: true }]);
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+  const [pendingDelete, setPendingDelete] = useState<BranchInfo[]>([]);
+  const [deleting, setDeleting] = useState(false);
 
   const prByBranch = useMemo(() => {
     const map = new Map<string, PrStatus>();
@@ -305,14 +346,23 @@ export function BranchTable({
     });
   }, [branches, filter, query]);
 
-  const columns = useMemo(() => buildColumns(prByBranch, showPrBadges), [prByBranch, showPrBadges]);
+  const hasDeleteHandler = Boolean(onDeleteBranches);
+  const requestDeleteSingle = useCallback((branch: BranchInfo) => {
+    setPendingDelete([branch]);
+  }, []);
+
+  const columns = useMemo(
+    () =>
+      buildColumns(prByBranch, showPrBadges, hasDeleteHandler ? requestDeleteSingle : undefined),
+    [prByBranch, showPrBadges, hasDeleteHandler, requestDeleteSingle],
+  );
 
   const table = useTable({
     features,
     data: filteredData,
     columns,
     getRowId: (branch) => branch.name,
-    enableRowSelection: (row) => isProtectedBranch(row.original) === null,
+    enableRowSelection: (row) => getBranchDeletionBlockReason(row.original) === null,
     state: {
       sorting,
       rowSelection,
@@ -333,7 +383,7 @@ export function BranchTable({
     const next: RowSelectionState = {};
     for (const branch of branches) {
       if (
-        isProtectedBranch(branch) === null &&
+        getBranchDeletionBlockReason(branch) === null &&
         (branch.status === "merged" || branch.status === "gone")
       ) {
         next[branch.name] = true;
@@ -342,7 +392,22 @@ export function BranchTable({
     setRowSelection(next);
   };
 
-  const selectedCount = Object.values(rowSelection).filter(Boolean).length;
+  const selectedBranches = branches.filter((branch) => Boolean(rowSelection[branch.name]));
+  const selectedCount = selectedBranches.length;
+
+  const handleConfirmDelete = async (requests: DeleteBranchRequest[]) => {
+    if (!onDeleteBranches) {
+      return;
+    }
+    setDeleting(true);
+    try {
+      await onDeleteBranches(requests);
+      setRowSelection({});
+      setPendingDelete([]);
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   return (
     <div className="flex h-full flex-col gap-3">
@@ -396,9 +461,24 @@ export function BranchTable({
             Select Cleanable
           </Button>
           {selectedCount > 0 && (
-            <Badge variant="secondary" className="font-mono text-[11px]">
-              {selectedCount} selected
-            </Badge>
+            <div className="flex items-center gap-1.5">
+              <Badge variant="secondary" className="font-mono text-[11px]">
+                {selectedCount} selected
+              </Badge>
+              {onDeleteBranches && (
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  className="h-8 text-xs"
+                  onClick={() => {
+                    setPendingDelete(selectedBranches);
+                  }}
+                >
+                  <Trash2 className="size-3.5" aria-hidden="true" />
+                  Delete Selected ({selectedCount})
+                </Button>
+              )}
+            </div>
           )}
         </div>
       </div>
@@ -466,6 +546,20 @@ export function BranchTable({
           </tbody>
         </table>
       </div>
+
+      {onDeleteBranches && (
+        <DeleteBranchesDialog
+          open={pendingDelete.length > 0}
+          branches={pendingDelete}
+          submitting={deleting}
+          onOpenChange={(open) => {
+            if (!open) {
+              setPendingDelete([]);
+            }
+          }}
+          onConfirm={handleConfirmDelete}
+        />
+      )}
     </div>
   );
 }
