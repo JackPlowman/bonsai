@@ -153,7 +153,7 @@ actions-lock-update:
 # ------------------------------------------------------------------------------
 
 # Run all active checks for the current repository state
-check-all: format-check prettier-check editorconfig-check prek-check actionlint-check zizmor-check actions-lock-check gitleaks-detect rust-format-check rust-lint rust-test
+check-all: format-check prettier-check editorconfig-check prek-check actionlint-check zizmor-check actions-lock-check gitleaks-detect rust-format-check rust-lint rust-test frontend-format-check frontend-lint frontend-typecheck frontend-test frontend-e2e
 
 # Run Rust and frontend mutation tests
 mutants: rust-mutants frontend-mutants
