@@ -19,7 +19,7 @@ jobs:
   publish-tauri:
     name: "Build and Publish Installers (${{ matrix.platform }})"
     permissions:
-      contents: write
+      contents: write # Allow tauri-action to create draft releases and upload installers
     strategy:
       fail-fast: false
       matrix:
@@ -39,6 +39,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
+          package-manager-cache: false
 
       - name: Add macOS universal Rust targets
         if: runner.os == 'macOS'
