@@ -4,8 +4,8 @@ pub mod repo;
 use serde::{Deserialize, Serialize};
 
 pub use git::{
-    BranchInfo, BranchStatus, DeleteBranchOutcome, DeleteBranchRequest, DeleteBranchesResult,
-    RepoScanResult, RestoredBranch, WorktreeInfo,
+    BranchInfo, BranchStatus, CommitNode, CommitRef, CommitRefKind, DeleteBranchOutcome,
+    DeleteBranchRequest, DeleteBranchesResult, RepoScanResult, RestoredBranch, WorktreeInfo,
 };
 pub use repo::{BranchSessionLink, RepoRecord, SessionProvider, UserSettings};
 

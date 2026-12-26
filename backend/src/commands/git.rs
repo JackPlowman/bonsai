@@ -6,9 +6,12 @@ use tokio::task::JoinSet;
 use crate::db::Database;
 use crate::error::AppError;
 use crate::git::branches::scan_repository;
+use crate::git::dag::get_git_tree_impl;
 use crate::git::delete::{delete_branches_impl, restore_branch_impl};
 use crate::git::GitRunner;
-use crate::models::{DeleteBranchRequest, DeleteBranchesResult, RepoScanResult, RestoredBranch};
+use crate::models::{
+    CommitNode, DeleteBranchRequest, DeleteBranchesResult, RepoScanResult, RestoredBranch,
+};
 
 #[tauri::command]
 pub async fn scan_repo(
@@ -73,4 +76,14 @@ pub async fn restore_branch(
 ) -> Result<RestoredBranch, AppError> {
     let repo = db.get_repo(repo_id).await?;
     restore_branch_impl(&repo, &name, &sha).await
+}
+
+#[tauri::command]
+pub async fn get_git_tree(
+    repo_id: String,
+    limit: Option<u32>,
+    db: State<'_, Database>,
+) -> Result<Vec<CommitNode>, AppError> {
+    let repo = db.get_repo(repo_id).await?;
+    get_git_tree_impl(&repo, limit).await
 }
