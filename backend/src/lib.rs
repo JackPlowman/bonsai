@@ -19,7 +19,15 @@ pub fn run() {
             app.manage(database);
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![commands::health_check])
+        .invoke_handler(tauri::generate_handler![
+            commands::health_check,
+            commands::repos::add_repo,
+            commands::repos::remove_repo,
+            commands::repos::list_repos,
+            commands::repos::update_repo_base_branch,
+            commands::repos::get_settings,
+            commands::repos::update_settings,
+        ])
         .run(tauri::generate_context!());
 
     if let Err(err) = result {

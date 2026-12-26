@@ -1,3 +1,5 @@
+pub mod repos;
+
 use std::path::Path;
 
 use crate::error::AppError;
