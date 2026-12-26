@@ -11,6 +11,7 @@ import { Group, Panel, Separator } from "react-resizable-panels";
 import { Toaster } from "sonner";
 
 import { BranchTable } from "@/components/BranchTable/BranchTable";
+import { GitTree } from "@/components/GitTree/GitTree";
 import { RepoSidebar } from "@/components/RepoSidebar/RepoSidebar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -198,17 +199,23 @@ export function App() {
                   <Panel defaultSize="40%" minSize="20%">
                     <section
                       aria-label="Active Git tree"
-                      className="flex h-full flex-col overflow-auto p-4"
+                      className="flex h-full flex-col overflow-hidden p-4"
                     >
-                      <div className="mb-3 flex items-center justify-between">
+                      <div className="mb-2 flex shrink-0 items-center justify-between">
                         <h2 className="text-sm font-semibold">Git Tree</h2>
                         <span className="text-xs text-muted-foreground">
                           {selectedCommits.length} commits
                         </span>
                       </div>
-                      <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
-                        Interactive commit graph ready for PR 7.5 ({selectedCommits.length} commits
-                        loaded).
+                      <div className="min-h-0 flex-1">
+                        <GitTree
+                          commits={selectedCommits}
+                          branches={selectedScan?.branches ?? []}
+                          prStatuses={selectedPrs}
+                          showPrBadges={store.settings.showPrBadges}
+                          selectedBranchName={store.selectedBranchName}
+                          onSelectBranch={store.selectBranch}
+                        />
                       </div>
                     </section>
                   </Panel>
