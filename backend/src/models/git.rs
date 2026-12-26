@@ -83,3 +83,33 @@ pub struct RestoredBranch {
     pub name: String,
     pub sha: String,
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum CommitRefKind {
+    Head,
+    Branch,
+    Remote,
+    Tag,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CommitRef {
+    pub name: String,
+    pub kind: CommitRefKind,
+    pub is_head: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CommitNode {
+    pub sha: String,
+    pub short_sha: String,
+    pub parents: Vec<String>,
+    pub refs: Vec<CommitRef>,
+    pub subject: String,
+    pub author: String,
+    pub relative_date: String,
+    pub timestamp: i64,
+}

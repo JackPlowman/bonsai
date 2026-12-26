@@ -33,6 +33,7 @@ pub fn run() {
             commands::git::fetch_repo,
             commands::git::delete_branches,
             commands::git::restore_branch,
+            commands::git::get_git_tree,
         ])
         .run(tauri::generate_context!());
 
