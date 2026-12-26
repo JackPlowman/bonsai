@@ -28,6 +28,9 @@ pub fn run() {
             commands::repos::update_repo_base_branch,
             commands::repos::get_settings,
             commands::repos::update_settings,
+            commands::git::scan_repo,
+            commands::git::scan_all_repos,
+            commands::git::fetch_repo,
         ])
         .run(tauri::generate_context!());
 

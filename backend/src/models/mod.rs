@@ -1,7 +1,9 @@
+pub mod git;
 pub mod repo;
 
 use serde::{Deserialize, Serialize};
 
+pub use git::{BranchInfo, BranchStatus, RepoScanResult, WorktreeInfo};
 pub use repo::{BranchSessionLink, RepoRecord, SessionProvider, UserSettings};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
