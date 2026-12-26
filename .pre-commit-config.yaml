@@ -90,7 +90,7 @@ repos:
         language: node
         entry: prettier
         additional_dependencies:
-          - prettier@3.10.1
+          - prettier@3.10.3
         args: ["--check"]
         files: "(?i)(\\.(md|markdown|ya?ml|json)$|^(README|LICENSE|CONTRIBUTING|CODE_OF_CONDUCT|SECURITY|SUPPORT)(\\.md)?$)"
         exclude: "^(frontend/|\\.github/workflows/actions\\.lock$)"
@@ -111,7 +111,7 @@ repos:
         entry: gh-actions-lock --verify-local
         language_version: "go1.27.4"
         additional_dependencies:
-          - github.com/github/gh-actions-lock/cmd/gh-actions-lock@v0.4.1
+          - github.com/github/gh-actions-lock/cmd/gh-actions-lock@v0.5.1
         files: '^\.github/workflows/(.*\.ya?ml|actions\.lock)$|(^|/)action\.ya?ml$'
         pass_filenames: false
         priority: 0
