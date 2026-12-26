@@ -9,7 +9,14 @@ export default defineConfig({
     correctness: "error",
     suspicious: "warn",
   },
-  ignorePatterns: ["dist/**", "playwright-report/**", "test-results/**", "node_modules/**"],
+  ignorePatterns: [
+    "dist/**",
+    "playwright-report/**",
+    "test-results/**",
+    ".stryker-tmp/**",
+    "reports/**",
+    "node_modules/**",
+  ],
   rules: {
     "typescript/no-floating-promises": "error",
     "typescript/no-misused-promises": "error",
