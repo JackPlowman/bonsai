@@ -69,4 +69,7 @@ All dependency and tool versions across the repository follow a **7-day supply-c
 
 - [REQUIREMENTS.md](./REQUIREMENTS.md) — Complete v1 requirements specification, IPC contract, v2 backlog, and Phase 1–8 PR roadmap
 - [AGENTS.md](./AGENTS.md) — Architecture boundaries, Rust/TypeScript conventions, security rules, and `gh stack` workflow instructions
+- [CONTRIBUTING.md](./docs/CONTRIBUTING.md) — Contribution guidelines, local verification workflow, and PR conventions
+- [CODE_OF_CONDUCT.md](./docs/CODE_OF_CONDUCT.md) — Contributor Covenant Code of Conduct
+- [SECURITY.md](./docs/SECURITY.md) — Security policy and vulnerability reporting
 - [LICENSE](./LICENSE) — MIT License
