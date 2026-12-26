@@ -17,7 +17,15 @@ Bonsai enforces a strict separation between the Tauri v2 Rust backend (`backend/
 
 ![Bonsai System Architecture](./docs/diagrams/system-architecture.drawio.png)
 
-> The diagram above is saved as an editable `*.drawio.png` file — open it directly in [draw.io / diagrams.net](https://app.diagrams.net/) to modify the embedded XML source.
+> All diagrams under `docs/diagrams/` are saved as editable `*.drawio.png` files — open them directly in [draw.io / diagrams.net](https://app.diagrams.net/) to modify the embedded XML source.
+
+### Branch Cleanup & Worktree Safety Flow
+
+![Bonsai Branch Cleanup Flow](./docs/diagrams/branch-cleanup-flow.drawio.png)
+
+### AI Session Discovery, Linking & Resume Flow
+
+![Bonsai AI Session Linking Flow](./docs/diagrams/ai-session-linking-flow.drawio.png)
 
 ## Tech Stack
 
