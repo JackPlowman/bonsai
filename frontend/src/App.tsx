@@ -185,6 +185,9 @@ export function App() {
                           showPrBadges={store.settings.showPrBadges}
                           selectedBranchName={store.selectedBranchName}
                           onSelectBranch={store.selectBranch}
+                          onDeleteBranches={async (requests) => {
+                            await store.deleteBranchesWithUndo(selectedRepo.id, requests);
+                          }}
                         />
                       </div>
                     </section>

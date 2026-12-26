@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { toast } from "sonner";
+
 import {
   addRepo,
+  deleteBranches,
   discoverSessions,
   fetchRepo,
   getGitTree,
@@ -11,6 +14,7 @@ import {
   onRepoUpdated,
   pickRepoFolder,
   removeRepo,
+  restoreBranch,
   scanRepo,
   updateRepoBaseBranch,
   updateSettings,
@@ -18,6 +22,7 @@ import {
 import type {
   AiSession,
   CommitNode,
+  DeleteBranchRequest,
   PrStatusResponse,
   RepoRecord,
   RepoScanResult,
@@ -51,6 +56,7 @@ export interface BonsaiStore {
   fetchRepoPrune: (repoId: string) => Promise<void>;
   setBaseBranch: (repoId: string, baseBranch: string) => Promise<void>;
   saveSettings: (next: UserSettings) => Promise<void>;
+  deleteBranchesWithUndo: (repoId: string, requests: DeleteBranchRequest[]) => Promise<void>;
 }
 
 async function loadRepoBundle(repoId: string): Promise<{
@@ -289,6 +295,51 @@ export function useBonsaiStore(): BonsaiStore {
     setSettings(saved);
   }, []);
 
+  const deleteBranchesWithUndo = useCallback(
+    async (repoId: string, requests: DeleteBranchRequest[]): Promise<void> => {
+      setError(null);
+      try {
+        const result = await deleteBranches(repoId, requests);
+        for (const outcome of result.outcomes) {
+          if (outcome.deleted && outcome.tipSha) {
+            const tipSha = outcome.tipSha;
+            const branchName = outcome.name;
+            toast.success(`Deleted branch '${branchName}'`, {
+              description: outcome.removedWorktree
+                ? `Removed clean worktree ${outcome.removedWorktree}`
+                : `Tip SHA ${tipSha.slice(0, 7)} captured`,
+              action: {
+                label: "Undo",
+                onClick: () => {
+                  void restoreBranch(repoId, branchName, tipSha)
+                    .then(async () => {
+                      toast.success(`Restored branch '${branchName}'`);
+                      await refreshRepo(repoId);
+                    })
+                    .catch((err: unknown) => {
+                      toast.error(
+                        err instanceof Error ? err.message : `Failed to restore '${branchName}'.`,
+                      );
+                    });
+                },
+              },
+            });
+          } else if (!outcome.deleted) {
+            toast.error(`Blocked deleting '${outcome.name}'`, {
+              description: outcome.error ?? "Safety guard prevented deletion.",
+            });
+          }
+        }
+        await refreshRepo(repoId);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "Failed to delete branches.";
+        setError(message);
+        toast.error(message);
+      }
+    },
+    [refreshRepo],
+  );
+
   return {
     repos,
     selectedRepoId,
@@ -310,5 +361,6 @@ export function useBonsaiStore(): BonsaiStore {
     fetchRepoPrune,
     setBaseBranch,
     saveSettings,
+    deleteBranchesWithUndo,
   };
 }
