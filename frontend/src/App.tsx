@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import {
   CloudDownload,
@@ -10,13 +10,15 @@ import {
   Sprout,
 } from "lucide-react";
 import { Group, Panel, Separator } from "react-resizable-panels";
-import { Toaster } from "sonner";
+import { toast, Toaster } from "sonner";
 
 import { BranchTable } from "@/components/BranchTable/BranchTable";
+import { CommandPalette } from "@/components/CommandPalette/CommandPalette";
 import { GitTree } from "@/components/GitTree/GitTree";
 import { RepoSidebar } from "@/components/RepoSidebar/RepoSidebar";
 import { SessionBadge } from "@/components/SessionBadge/SessionBadge";
 import { SessionLinkPicker } from "@/components/SessionBadge/SessionLinkPicker";
+import { SettingsDialog } from "@/components/Settings/SettingsDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -25,6 +27,8 @@ import type { BranchInfo } from "@/types/ipc";
 
 export function App() {
   const store = useBonsaiStore();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const selectedRepo = store.repos.find((r) => r.id === store.selectedRepoId) ?? null;
   const selectedScan = selectedRepo ? (store.scansByRepoId[selectedRepo.id] ?? null) : null;
   const selectedPrs = selectedRepo
@@ -186,7 +190,14 @@ export function App() {
                     </>
                   )}
 
-                  <Button variant="ghost" size="sm" aria-label="Command palette" disabled>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label="Command palette"
+                    onClick={() => {
+                      setPaletteOpen(true);
+                    }}
+                  >
                     <Search className="size-3.5" aria-hidden="true" />
                     <span className="font-mono text-[11px] text-muted-foreground">Ctrl+K</span>
                   </Button>
@@ -195,7 +206,9 @@ export function App() {
                     size="icon"
                     className="size-8"
                     aria-label="Settings"
-                    disabled
+                    onClick={() => {
+                      setSettingsOpen(true);
+                    }}
                   >
                     <Settings className="size-4" aria-hidden="true" />
                   </Button>
@@ -297,6 +310,38 @@ export function App() {
             </div>
           </Panel>
         </Group>
+
+        <CommandPalette
+          open={paletteOpen}
+          onOpenChange={setPaletteOpen}
+          repos={store.repos}
+          branches={selectedScan?.branches ?? []}
+          sessions={selectedSessions}
+          onSelectRepo={store.selectRepo}
+          onSelectBranch={store.selectBranch}
+          onSelectSession={(session) => {
+            if (session.matchedBranch) {
+              store.selectBranch(session.matchedBranch);
+            } else if (selectedRepo && !session.isExpired) {
+              void store.resumeSession(session, session.projectPath ?? selectedRepo.path);
+            }
+          }}
+        />
+
+        <SettingsDialog
+          open={settingsOpen}
+          onOpenChange={setSettingsOpen}
+          settings={store.settings}
+          selectedRepo={selectedRepo}
+          onSaveSettings={async (next) => {
+            await store.saveSettings(next);
+            toast.success("Settings saved");
+          }}
+          onSaveBaseBranch={async (repoId, baseBranch) => {
+            await store.setBaseBranch(repoId, baseBranch);
+            toast.success(`Base branch updated to '${baseBranch}'`);
+          }}
+        />
 
         <Toaster theme="dark" position="bottom-right" />
       </div>

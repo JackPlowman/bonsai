@@ -19,6 +19,12 @@ if (typeof globalThis.ResizeObserver === "undefined") {
   globalThis.ResizeObserver = ResizeObserverStub;
 }
 
+if (typeof Element.prototype.scrollIntoView !== "function") {
+  Element.prototype.scrollIntoView = () => {
+    // No-op in jsdom for cmdk
+  };
+}
+
 afterEach(() => {
   cleanup();
 });
