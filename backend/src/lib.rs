@@ -6,6 +6,7 @@ pub mod error;
 pub mod git;
 pub mod github;
 pub mod models;
+pub mod sessions;
 
 use tauri::Manager;
 
