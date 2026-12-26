@@ -1,50 +1,13 @@
 use std::path::{Path, PathBuf};
 
 use tauri::State;
-use tokio::process::Command;
 use tokio::task::JoinSet;
 
 use crate::commands::normalize_path;
 use crate::db::Database;
 use crate::error::AppError;
+use crate::git::GitRunner;
 use crate::models::{RepoRecord, UserSettings};
-
-#[cfg(windows)]
-const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-
-fn build_git_command(cwd: &Path, args: &[&str]) -> Command {
-    let mut cmd = Command::new("git");
-    cmd.current_dir(cwd)
-        .args(args)
-        .env("GIT_TERMINAL_PROMPT", "0");
-
-    #[cfg(windows)]
-    cmd.creation_flags(CREATE_NO_WINDOW);
-
-    cmd
-}
-
-async fn run_git_capture(cwd: &Path, args: &[&str]) -> Result<String, AppError> {
-    let output = build_git_command(cwd, args)
-        .output()
-        .await
-        .map_err(|err| AppError::Git(format!("Failed to execute git {:?}: {err}", args)))?;
-
-    if !output.status.success() {
-        let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
-        return Err(AppError::Git(format!(
-            "git {:?} failed: {}",
-            args,
-            if stderr.is_empty() {
-                "unknown error"
-            } else {
-                &stderr
-            }
-        )));
-    }
-
-    Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
-}
 
 /// Resolve the Git repository root for `path` and normalize it via `dunce::canonicalize`.
 pub async fn resolve_repo_root(path: &Path) -> Result<String, AppError> {
@@ -63,7 +26,7 @@ pub async fn resolve_repo_root(path: &Path) -> Result<String, AppError> {
         path
     };
 
-    let toplevel = run_git_capture(search_dir, &["rev-parse", "--show-toplevel"])
+    let toplevel = GitRunner::run_checked(search_dir, &["rev-parse", "--show-toplevel"])
         .await
         .map_err(|_| {
             AppError::Validation(format!(
@@ -81,7 +44,7 @@ pub async fn resolve_repo_root(path: &Path) -> Result<String, AppError> {
 /// 3. Local `master` branch
 /// 4. Current checked-out branch (`git branch --show-current`)
 pub async fn detect_base_branch(repo_root: &Path) -> Result<String, AppError> {
-    if let Ok(symref) = run_git_capture(
+    if let Ok(symref) = GitRunner::run_checked(
         repo_root,
         &["symbolic-ref", "--quiet", "refs/remotes/origin/HEAD"],
     )
@@ -96,7 +59,7 @@ pub async fn detect_base_branch(repo_root: &Path) -> Result<String, AppError> {
 
     for candidate in ["main", "master"] {
         let ref_name = format!("refs/heads/{candidate}");
-        if run_git_capture(repo_root, &["show-ref", "--verify", "--quiet", &ref_name])
+        if GitRunner::run_checked(repo_root, &["show-ref", "--verify", "--quiet", &ref_name])
             .await
             .is_ok()
         {
@@ -104,7 +67,7 @@ pub async fn detect_base_branch(repo_root: &Path) -> Result<String, AppError> {
         }
     }
 
-    let current = run_git_capture(repo_root, &["branch", "--show-current"]).await?;
+    let current = GitRunner::run_checked(repo_root, &["branch", "--show-current"]).await?;
     if !current.is_empty() {
         return Ok(current);
     }
@@ -208,16 +171,20 @@ mod tests {
     use super::*;
 
     async fn init_repo_with_branch(dir: &Path, branch: &str) {
-        run_git_capture(dir, &["init", "-b", branch]).await.unwrap();
-        run_git_capture(dir, &["config", "user.email", "test@bonsai.local"])
+        GitRunner::run_checked(dir, &["init", "-b", branch])
             .await
             .unwrap();
-        run_git_capture(dir, &["config", "user.name", "Bonsai Test"])
+        GitRunner::run_checked(dir, &["config", "user.email", "test@bonsai.local"])
+            .await
+            .unwrap();
+        GitRunner::run_checked(dir, &["config", "user.name", "Bonsai Test"])
             .await
             .unwrap();
         std::fs::write(dir.join("README.md"), "# test\n").unwrap();
-        run_git_capture(dir, &["add", "README.md"]).await.unwrap();
-        run_git_capture(dir, &["commit", "-m", "initial"])
+        GitRunner::run_checked(dir, &["add", "README.md"])
+            .await
+            .unwrap();
+        GitRunner::run_checked(dir, &["commit", "-m", "initial"])
             .await
             .unwrap();
     }
@@ -255,16 +222,16 @@ mod tests {
         init_repo_with_branch(temp.path(), "master").await;
         assert_eq!(detect_base_branch(temp.path()).await.unwrap(), "master");
 
-        run_git_capture(temp.path(), &["branch", "trunk"])
+        GitRunner::run_checked(temp.path(), &["branch", "trunk"])
             .await
             .unwrap();
-        run_git_capture(
+        GitRunner::run_checked(
             temp.path(),
             &["update-ref", "refs/remotes/origin/trunk", "HEAD"],
         )
         .await
         .unwrap();
-        run_git_capture(
+        GitRunner::run_checked(
             temp.path(),
             &[
                 "symbolic-ref",
