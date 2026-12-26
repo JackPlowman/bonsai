@@ -10,6 +10,7 @@ workflows:
         - 'extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3'
         - 'github/codeql-action@536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
         - 'j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2'
+        - 'swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0'
         - 'umbrelladocs/action-linkspector@568ec8d29fa92b31fd9ea5381e155c51e922af83'
     '.github/workflows/pull-request-tasks.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
@@ -115,6 +116,11 @@ dependencies:
         commit: 'sha1-d8a7baabd7f3e8544ee4dbde3ee41d0011c3a93f'
         owner_id: 48765237
         repo_id: 286005511
+    'swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0':
+        ref: 'v2.9.3'
+        commit: 'sha1-d1527c8f67ef9af357290475d4af4b0fab8f12e0'
+        owner_id: 580492
+        repo_id: 298565987
     'umbrelladocs/action-linkspector@568ec8d29fa92b31fd9ea5381e155c51e922af83':
         ref: 'v1.5.5'
         commit: 'sha1-568ec8d29fa92b31fd9ea5381e155c51e922af83'
