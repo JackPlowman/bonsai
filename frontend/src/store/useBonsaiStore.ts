@@ -10,12 +10,15 @@ import {
   getGitTree,
   getPrStatuses,
   getSettings,
+  linkSession,
   listRepos,
   onRepoUpdated,
   pickRepoFolder,
   removeRepo,
   restoreBranch,
+  resumeSessionInTerminal,
   scanRepo,
+  unlinkSession,
   updateRepoBaseBranch,
   updateSettings,
 } from "@/api/client";
@@ -57,6 +60,9 @@ export interface BonsaiStore {
   setBaseBranch: (repoId: string, baseBranch: string) => Promise<void>;
   saveSettings: (next: UserSettings) => Promise<void>;
   deleteBranchesWithUndo: (repoId: string, requests: DeleteBranchRequest[]) => Promise<void>;
+  linkBranchSession: (repoId: string, branchName: string, session: AiSession) => Promise<void>;
+  unlinkBranchSession: (repoId: string, branchName: string, session: AiSession) => Promise<void>;
+  resumeSession: (session: AiSession, cwd: string) => Promise<void>;
 }
 
 async function loadRepoBundle(repoId: string): Promise<{
@@ -340,6 +346,56 @@ export function useBonsaiStore(): BonsaiStore {
     [refreshRepo],
   );
 
+  const linkBranchSession = useCallback(
+    async (repoId: string, branchName: string, session: AiSession): Promise<void> => {
+      try {
+        await linkSession(
+          repoId,
+          branchName,
+          session.provider,
+          session.sessionId,
+          session.transcriptPath,
+          session.projectPath,
+        );
+        toast.success(`Linked session to '${branchName}'`);
+        await refreshRepo(repoId);
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Failed to link session.");
+      }
+    },
+    [refreshRepo],
+  );
+
+  const unlinkBranchSession = useCallback(
+    async (repoId: string, branchName: string, session: AiSession): Promise<void> => {
+      try {
+        await unlinkSession(repoId, branchName, session.provider, session.sessionId);
+        toast.success(`Unlinked session from '${branchName}'`);
+        await refreshRepo(repoId);
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Failed to unlink session.");
+      }
+    },
+    [refreshRepo],
+  );
+
+  const resumeSession = useCallback(
+    async (session: AiSession, cwd: string): Promise<void> => {
+      try {
+        await resumeSessionInTerminal(
+          session.provider,
+          session.sessionId,
+          cwd,
+          settings.preferredTerminal,
+        );
+        toast.success(`Resuming ${session.provider} session in ${settings.preferredTerminal}`);
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Failed to launch terminal.");
+      }
+    },
+    [settings.preferredTerminal],
+  );
+
   return {
     repos,
     selectedRepoId,
@@ -362,5 +418,8 @@ export function useBonsaiStore(): BonsaiStore {
     setBaseBranch,
     saveSettings,
     deleteBranchesWithUndo,
+    linkBranchSession,
+    unlinkBranchSession,
+    resumeSession,
   };
 }

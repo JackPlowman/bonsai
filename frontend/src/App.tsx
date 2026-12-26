@@ -1,3 +1,5 @@
+import { useCallback, useMemo } from "react";
+
 import {
   CloudDownload,
   GitBranch,
@@ -13,10 +15,13 @@ import { Toaster } from "sonner";
 import { BranchTable } from "@/components/BranchTable/BranchTable";
 import { GitTree } from "@/components/GitTree/GitTree";
 import { RepoSidebar } from "@/components/RepoSidebar/RepoSidebar";
+import { SessionBadge } from "@/components/SessionBadge/SessionBadge";
+import { SessionLinkPicker } from "@/components/SessionBadge/SessionLinkPicker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useBonsaiStore } from "@/store/useBonsaiStore";
+import type { BranchInfo } from "@/types/ipc";
 
 export function App() {
   const store = useBonsaiStore();
@@ -26,6 +31,72 @@ export function App() {
     ? (store.prStatusesByRepoId[selectedRepo.id]?.pullRequests ?? [])
     : [];
   const selectedCommits = selectedRepo ? (store.gitTreesByRepoId[selectedRepo.id] ?? []) : [];
+  const { linkBranchSession, resumeSession, unlinkBranchSession } = store;
+  const selectedSessions = useMemo(
+    () => (selectedRepo ? (store.sessionsByRepoId[selectedRepo.id] ?? []) : []),
+    [selectedRepo, store.sessionsByRepoId],
+  );
+
+  const renderBranchSessions = useCallback(
+    (branch: BranchInfo) => {
+      if (!selectedRepo) {
+        return null;
+      }
+      const matched = selectedSessions.filter((s) => s.matchedBranch === branch.name);
+      return (
+        <div className="flex flex-wrap items-center gap-1">
+          {matched.map((session) => (
+            <SessionBadge
+              key={`${session.provider}:${session.sessionId}`}
+              session={session}
+              cwd={branch.worktreePath ?? selectedRepo.path}
+              onResume={resumeSession}
+              onUnlink={async (item) => {
+                await unlinkBranchSession(selectedRepo.id, branch.name, item);
+              }}
+            />
+          ))}
+          <SessionLinkPicker
+            branchName={branch.name}
+            sessions={selectedSessions}
+            onLink={async (branchName, session) => {
+              await linkBranchSession(selectedRepo.id, branchName, session);
+            }}
+          />
+        </div>
+      );
+    },
+    [selectedRepo, selectedSessions, linkBranchSession, resumeSession, unlinkBranchSession],
+  );
+
+  const renderTreeSessions = useCallback(
+    (branchName: string) => {
+      if (!selectedRepo) {
+        return null;
+      }
+      const matched = selectedSessions.filter((s) => s.matchedBranch === branchName);
+      if (matched.length === 0) {
+        return null;
+      }
+      return (
+        <div className="flex shrink-0 items-center gap-1">
+          {matched.map((session) => (
+            <SessionBadge
+              key={`tree-${session.provider}:${session.sessionId}`}
+              session={session}
+              cwd={selectedRepo.path}
+              compact
+              onResume={resumeSession}
+              onUnlink={async (item) => {
+                await unlinkBranchSession(selectedRepo.id, branchName, item);
+              }}
+            />
+          ))}
+        </div>
+      );
+    },
+    [selectedRepo, selectedSessions, resumeSession, unlinkBranchSession],
+  );
 
   return (
     <TooltipProvider>
@@ -189,6 +260,7 @@ export function App() {
                           onDeleteBranches={async (requests) => {
                             await store.deleteBranchesWithUndo(selectedRepo.id, requests);
                           }}
+                          renderSessions={renderBranchSessions}
                         />
                       </div>
                     </section>
@@ -215,6 +287,7 @@ export function App() {
                           showPrBadges={store.settings.showPrBadges}
                           selectedBranchName={store.selectedBranchName}
                           onSelectBranch={store.selectBranch}
+                          renderBranchAddon={renderTreeSessions}
                         />
                       </div>
                     </section>

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 
 import {
   columnVisibilityFeature,
@@ -39,6 +39,7 @@ export interface BranchTableProps {
   selectedBranchName: string | null;
   onSelectBranch: (branchName: string) => void;
   onDeleteBranches?: (requests: DeleteBranchRequest[]) => Promise<void>;
+  renderSessions?: (branch: BranchInfo) => ReactNode;
 }
 
 const features = tableFeatures({
@@ -215,6 +216,7 @@ function buildColumns(
   prByBranch: Map<string, PrStatus>,
   showPrBadges: boolean,
   onRequestDelete: ((branch: BranchInfo) => void) | undefined,
+  renderSessions: ((branch: BranchInfo) => ReactNode) | undefined,
 ): ColumnDef<typeof features, BranchInfo>[] {
   const selectCol = columnHelper.display({
     id: "select",
@@ -250,6 +252,12 @@ function buildColumns(
     cell: ({ row }) => <PrCell pr={prByBranch.get(row.original.name)} />,
   });
 
+  const sessionsCol = columnHelper.display({
+    id: "sessions",
+    header: "AI Sessions",
+    cell: ({ row }) => (renderSessions ? renderSessions(row.original) : null),
+  });
+
   const lastCommitCol: ColumnDef<typeof features, BranchInfo> = {
     id: "lastCommitTimestamp",
     accessorFn: (row) => row.lastCommitTimestamp,
@@ -267,9 +275,19 @@ function buildColumns(
       ) : null,
   });
 
-  const cols = showPrBadges
-    ? [selectCol, nameCol, statusCol, trackingCol, prCol, lastCommitCol]
-    : [selectCol, nameCol, statusCol, trackingCol, lastCommitCol];
+  const cols: ColumnDef<typeof features, BranchInfo>[] = [
+    selectCol,
+    nameCol,
+    statusCol,
+    trackingCol,
+  ];
+  if (showPrBadges) {
+    cols.push(prCol);
+  }
+  if (renderSessions) {
+    cols.push(sessionsCol);
+  }
+  cols.push(lastCommitCol);
 
   return onRequestDelete ? [...cols, actionsCol] : cols;
 }
@@ -302,6 +320,7 @@ export function BranchTable({
   selectedBranchName,
   onSelectBranch,
   onDeleteBranches,
+  renderSessions,
 }: BranchTableProps) {
   const [filter, setFilter] = useState<BranchFilter>("all");
   const [query, setQuery] = useState("");
@@ -353,8 +372,13 @@ export function BranchTable({
 
   const columns = useMemo(
     () =>
-      buildColumns(prByBranch, showPrBadges, hasDeleteHandler ? requestDeleteSingle : undefined),
-    [prByBranch, showPrBadges, hasDeleteHandler, requestDeleteSingle],
+      buildColumns(
+        prByBranch,
+        showPrBadges,
+        hasDeleteHandler ? requestDeleteSingle : undefined,
+        renderSessions,
+      ),
+    [prByBranch, showPrBadges, hasDeleteHandler, requestDeleteSingle, renderSessions],
   );
 
   const table = useTable({
