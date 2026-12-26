@@ -8,8 +8,12 @@ pub mod github;
 pub mod models;
 pub mod sessions;
 pub mod terminal;
+pub mod watcher;
 
-use tauri::Manager;
+use std::path::Path;
+use std::sync::Arc;
+
+use tauri::{Emitter, Manager};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -20,7 +24,22 @@ pub fn run() {
             let db_path = app_data_dir.join("bonsai.db");
             let database = db::Database::open(&db_path)
                 .map_err(|err| Box::new(err) as Box<dyn std::error::Error>)?;
+            let app_handle = app.handle().clone();
+            let repo_watcher = watcher::RepoWatcher::with_callback(
+                Arc::new(move |payload| {
+                    let _ = app_handle.emit(watcher::REPO_UPDATED_EVENT, payload);
+                }),
+                watcher::DEFAULT_DEBOUNCE,
+            )
+            .map_err(|err| Box::new(err) as Box<dyn std::error::Error>)?;
+            repo_watcher.watch_default_session_dirs();
+            if let Ok(existing_repos) = tauri::async_runtime::block_on(database.list_repos()) {
+                for repo in existing_repos {
+                    let _ = repo_watcher.watch_repo(&repo.id, Path::new(&repo.path));
+                }
+            }
             app.manage(database);
+            app.manage(repo_watcher);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
