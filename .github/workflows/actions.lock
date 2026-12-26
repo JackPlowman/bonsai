@@ -25,6 +25,10 @@ workflows:
         - 'actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec'
         - 'actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13'
         - 'pascalgn/size-label-action@56b489b027932ec0cf60438a1a5f1a19c8fc71ff'
+    '.github/workflows/release.yml':
+        - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+        - 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
+        - 'tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb'
     '.github/workflows/sync-labels.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'micnncim/action-label-syncer@3abd5ab72fda571e69fffd97bd4e0033dd5f495c'
@@ -144,6 +148,11 @@ dependencies:
         commit: 'sha1-17db32337b3715288dea8304bf85edea507ed2df'
         owner_id: 43724913
         repo_id: 442947557
+    'tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb':
+        ref: 'v1.0.1'
+        commit: 'sha1-2bdb93444bec41549fade7826d20ae1631b599eb'
+        owner_id: 54536011
+        repo_id: 277927923
     'umbrelladocs/action-linkspector@568ec8d29fa92b31fd9ea5381e155c51e922af83':
         ref: 'v1.5.5'
         commit: 'sha1-568ec8d29fa92b31fd9ea5381e155c51e922af83'
