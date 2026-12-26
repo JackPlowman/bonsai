@@ -19,7 +19,7 @@ jobs:
   publish-tauri:
     name: "Build and Publish Installers (${{ matrix.platform }})"
     permissions:
-      contents: write
+      contents: write # Allow tauri-action to create draft releases and upload installers
     strategy:
       fail-fast: false
       matrix:
@@ -39,6 +39,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
+          package-manager-cache: false
 
       - name: Add macOS universal Rust targets
         if: runner.os == 'macOS'
@@ -46,6 +47,9 @@ jobs:
 
       - name: Install frontend dependencies
         run: npm --prefix frontend ci
+
+      - name: Add local frontend binaries to PATH
+        run: node -e "const fs = require('node:fs'); const path = require('node:path'); fs.appendFileSync(process.env.GITHUB_PATH, path.resolve('frontend', 'node_modules', '.bin') + '\n');"
 
       - name: Build and draft GitHub Release
         uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # action-v1.0.1
@@ -61,6 +65,7 @@ jobs:
           # TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         with:
           projectPath: backend
+          tauriScript: tauri
           tagName: v__VERSION__
           releaseName: "Bonsai v__VERSION__"
           releaseBody: |
