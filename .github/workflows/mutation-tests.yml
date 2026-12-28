@@ -38,13 +38,13 @@ jobs:
         with:
           workspaces: backend
       - name: Install cargo-mutants
-        uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
+        uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
         with:
           tool: cargo-mutants
       - name: Set up Just
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
         with:
-          just-version: "1.59.0"
+          just-version: "1.60.0"
       - name: Run Rust mutation tests
         run: cargo mutants --manifest-path backend/Cargo.toml --output backend/mutants.out
       - name: Upload cargo-mutants report
@@ -73,7 +73,7 @@ jobs:
       - name: Set up Just
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
         with:
-          just-version: "1.59.0"
+          just-version: "1.60.0"
       - name: Install frontend dependencies
         run: npm --prefix frontend ci
       - name: Run frontend mutation tests

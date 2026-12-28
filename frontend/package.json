@@ -16,24 +16,24 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@tanstack/react-table": "9.3.1",
+    "@tanstack/react-table": "9.3.8",
     "@tauri-apps/api": "2.13.0",
     "@tauri-apps/plugin-dialog": "2.9.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "cmdk": "1.1.1",
-    "lucide-react": "1.94.0",
-    "radix-ui": "1.9.1",
+    "lucide-react": "1.96.0",
+    "radix-ui": "1.10.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-resizable-panels": "4.27.5",
+    "react-resizable-panels": "4.28.1",
     "sonner": "2.0.8",
     "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
-    "@stryker-mutator/core": "10.2.0",
-    "@stryker-mutator/vitest-runner": "10.2.0",
+    "@stryker-mutator/core": "10.3.0",
+    "@stryker-mutator/vitest-runner": "10.3.0",
     "@tailwindcss/vite": "4.3.5",
     "@tauri-apps/cli": "2.13.1",
     "@testing-library/jest-dom": "8.0.0",
@@ -42,19 +42,19 @@
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.1",
+    "@vitejs/plugin-react": "6.4.0",
     "fast-check": "5.0.1",
     "jsdom": "31.3.0",
-    "oxfmt": "0.83.0",
-    "oxlint": "1.98.0",
+    "oxfmt": "0.85.0",
+    "oxlint": "1.100.0",
     "oxlint-tsgolint": "7.1.2000",
     "tailwindcss": "4.3.5",
     "typescript": "7.1.2",
-    "vite": "8.4.4",
+    "vite": "8.4.6",
     "vitest": "5.1.2"
   },
   "overrides": {
-    "minimatch": "11.0.19",
+    "minimatch": "11.0.28",
     "qs": "6.17.2"
   }
 }
