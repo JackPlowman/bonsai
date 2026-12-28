@@ -5,10 +5,10 @@ use tokio::task::JoinSet;
 
 use crate::db::Database;
 use crate::error::AppError;
+use crate::git::GitRunner;
 use crate::git::branches::scan_repository;
 use crate::git::dag::get_git_tree_impl;
 use crate::git::delete::{delete_branches_impl, restore_branch_impl};
-use crate::git::GitRunner;
 use crate::github::fetch_pr_statuses;
 use crate::models::{
     CommitNode, DeleteBranchRequest, DeleteBranchesResult, PrStatusResponse, RepoScanResult,

@@ -13,10 +13,10 @@ pub fn gemini_home_dir(override_dir: Option<&Path>) -> Option<PathBuf> {
     if let Some(dir) = override_dir {
         return Some(dir.to_path_buf());
     }
-    if let Some(env_dir) = std::env::var_os("GEMINI_CLI_HOME") {
-        if !env_dir.is_empty() {
-            return Some(PathBuf::from(env_dir));
-        }
+    if let Some(env_dir) = std::env::var_os("GEMINI_CLI_HOME")
+        && !env_dir.is_empty()
+    {
+        return Some(PathBuf::from(env_dir));
     }
     home_dir().map(|h| h.join(".gemini"))
 }
@@ -60,11 +60,11 @@ fn record_message(
 ) {
     if project_path.is_none() {
         for key in ["cwd", "projectPath", "project_path", "workingDirectory"] {
-            if let Some(p) = obj.get(key).and_then(Value::as_str) {
-                if !p.trim().is_empty() {
-                    *project_path = Some(p.trim().to_string());
-                    break;
-                }
+            if let Some(p) = obj.get(key).and_then(Value::as_str)
+                && !p.trim().is_empty()
+            {
+                *project_path = Some(p.trim().to_string());
+                break;
             }
         }
     }
@@ -122,11 +122,11 @@ pub fn parse_gemini_transcript_preview(
             }
             if project_path.is_none() {
                 for key in ["cwd", "projectPath", "project_path"] {
-                    if let Some(p) = root.get(key).and_then(Value::as_str) {
-                        if !p.trim().is_empty() {
-                            project_path = Some(p.trim().to_string());
-                            break;
-                        }
+                    if let Some(p) = root.get(key).and_then(Value::as_str)
+                        && !p.trim().is_empty()
+                    {
+                        project_path = Some(p.trim().to_string());
+                        break;
                     }
                 }
             }

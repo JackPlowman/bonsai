@@ -76,14 +76,14 @@ pub async fn list_worktrees_with_status(repo_root: &Path) -> Result<Vec<Worktree
                 wt.path = normalized;
             }
 
-            if !wt.is_bare && Path::new(&wt.path).exists() {
-                if let Ok(status_out) =
+            if !wt.is_bare
+                && Path::new(&wt.path).exists()
+                && let Ok(status_out) =
                     GitRunner::run_checked(Path::new(&wt.path), &["status", "--porcelain"]).await
-                {
-                    let count = count_porcelain_changes(&status_out);
-                    wt.uncommitted_count = count;
-                    wt.is_dirty = count > 0;
-                }
+            {
+                let count = count_porcelain_changes(&status_out);
+                wt.uncommitted_count = count;
+                wt.is_dirty = count > 0;
             }
 
             (idx, wt)

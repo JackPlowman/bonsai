@@ -50,12 +50,10 @@ pub async fn detect_base_branch(repo_root: &Path) -> Result<String, AppError> {
         &["symbolic-ref", "--quiet", "refs/remotes/origin/HEAD"],
     )
     .await
+        && let Some(branch) = symref.strip_prefix("refs/remotes/origin/")
+        && !branch.is_empty()
     {
-        if let Some(branch) = symref.strip_prefix("refs/remotes/origin/") {
-            if !branch.is_empty() {
-                return Ok(branch.to_string());
-            }
-        }
+        return Ok(branch.to_string());
     }
 
     for candidate in ["main", "master"] {
