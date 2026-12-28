@@ -2,8 +2,8 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use crate::error::AppError;
-use crate::git::branches::scan_repository;
 use crate::git::GitRunner;
+use crate::git::branches::scan_repository;
 use crate::models::{
     BranchInfo, DeleteBranchOutcome, DeleteBranchRequest, DeleteBranchesResult, RepoRecord,
     RestoredBranch,
@@ -35,13 +35,13 @@ pub fn check_deletion_guard(branch: &BranchInfo, remove_worktree: bool) -> Resul
             branch.name, branch.uncommitted_count
         )));
     }
-    if let Some(wt_path) = &branch.worktree_path {
-        if !remove_worktree {
-            return Err(AppError::SafetyGuard(format!(
-                "Branch '{}' is attached to worktree '{}' — enable worktree removal to delete both",
-                branch.name, wt_path
-            )));
-        }
+    if let Some(wt_path) = &branch.worktree_path
+        && !remove_worktree
+    {
+        return Err(AppError::SafetyGuard(format!(
+            "Branch '{}' is attached to worktree '{}' — enable worktree removal to delete both",
+            branch.name, wt_path
+        )));
     }
     Ok(())
 }
@@ -119,23 +119,23 @@ pub async fn delete_branches_impl(
         let tip_sha = branch.last_commit_sha.clone();
         let mut removed_worktree: Option<String> = None;
 
-        if req.remove_worktree {
-            if let Some(wt_path) = &branch.worktree_path {
-                // Never pass --force to `git worktree remove`
-                if let Err(err) =
-                    GitRunner::run_checked(repo_root, &["worktree", "remove", wt_path]).await
-                {
-                    outcomes.push(DeleteBranchOutcome {
-                        name: req.name,
-                        deleted: false,
-                        tip_sha: Some(tip_sha),
-                        removed_worktree: None,
-                        error: Some(err.to_string()),
-                    });
-                    continue;
-                }
-                removed_worktree = Some(wt_path.clone());
+        if req.remove_worktree
+            && let Some(wt_path) = &branch.worktree_path
+        {
+            // Never pass --force to `git worktree remove`
+            if let Err(err) =
+                GitRunner::run_checked(repo_root, &["worktree", "remove", wt_path]).await
+            {
+                outcomes.push(DeleteBranchOutcome {
+                    name: req.name,
+                    deleted: false,
+                    tip_sha: Some(tip_sha),
+                    removed_worktree: None,
+                    error: Some(err.to_string()),
+                });
+                continue;
             }
+            removed_worktree = Some(wt_path.clone());
         }
 
         let flag = if req.force { "-D" } else { "-d" };
@@ -313,11 +313,13 @@ mod tests {
         .unwrap();
 
         assert!(!res.outcomes[0].deleted);
-        assert!(res.outcomes[0]
-            .error
-            .as_deref()
-            .unwrap()
-            .contains("uncommitted"));
+        assert!(
+            res.outcomes[0]
+                .error
+                .as_deref()
+                .unwrap()
+                .contains("uncommitted")
+        );
     }
 
     #[tokio::test]

@@ -141,10 +141,10 @@ impl RepoWatcher {
 
         let watcher = RecommendedWatcher::new(
             move |result: notify::Result<Event>| {
-                if let Ok(event) = result {
-                    if should_forward_event(&event) {
-                        let _ = event_tx.send(WatcherMessage::Paths(event.paths));
-                    }
+                if let Ok(event) = result
+                    && should_forward_event(&event)
+                {
+                    let _ = event_tx.send(WatcherMessage::Paths(event.paths));
                 }
             },
             Config::default(),
@@ -245,10 +245,10 @@ impl RepoWatcher {
             .ok()
             .and_then(|mut guard| guard.repos.remove(repo_id));
 
-        if let Some(git_dir) = removed_path {
-            if let Ok(mut watcher) = self.watcher.lock() {
-                let _ = watcher.unwatch(&git_dir);
-            }
+        if let Some(git_dir) = removed_path
+            && let Ok(mut watcher) = self.watcher.lock()
+        {
+            let _ = watcher.unwatch(&git_dir);
         }
     }
 
@@ -271,10 +271,10 @@ impl RepoWatcher {
                 ))
             })?;
 
-        if let Ok(mut guard) = self.state.lock() {
-            if !guard.session_dirs.contains(&normalized) {
-                guard.session_dirs.push(normalized);
-            }
+        if let Ok(mut guard) = self.state.lock()
+            && !guard.session_dirs.contains(&normalized)
+        {
+            guard.session_dirs.push(normalized);
         }
         Ok(())
     }

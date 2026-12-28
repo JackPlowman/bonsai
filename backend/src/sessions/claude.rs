@@ -13,10 +13,10 @@ pub fn claude_config_dir(override_dir: Option<&Path>) -> Option<PathBuf> {
     if let Some(dir) = override_dir {
         return Some(dir.to_path_buf());
     }
-    if let Some(env_dir) = std::env::var_os("CLAUDE_CONFIG_DIR") {
-        if !env_dir.is_empty() {
-            return Some(PathBuf::from(env_dir));
-        }
+    if let Some(env_dir) = std::env::var_os("CLAUDE_CONFIG_DIR")
+        && !env_dir.is_empty()
+    {
+        return Some(PathBuf::from(env_dir));
     }
     home_dir().map(|h| h.join(".claude"))
 }
@@ -81,12 +81,11 @@ pub fn parse_claude_jsonl_preview(
             continue;
         };
 
-        if cwd.is_none() {
-            if let Some(c) = val.get("cwd").and_then(Value::as_str) {
-                if !c.trim().is_empty() {
-                    cwd = Some(c.trim().to_string());
-                }
-            }
+        if cwd.is_none()
+            && let Some(c) = val.get("cwd").and_then(Value::as_str)
+            && !c.trim().is_empty()
+        {
+            cwd = Some(c.trim().to_string());
         }
 
         let role = val.get("type").and_then(Value::as_str).or_else(|| {

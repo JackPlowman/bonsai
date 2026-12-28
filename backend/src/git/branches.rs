@@ -2,12 +2,11 @@ use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 use crate::error::AppError;
-use crate::git::worktree::list_worktrees_with_status;
 use crate::git::GitRunner;
+use crate::git::worktree::list_worktrees_with_status;
 use crate::models::{BranchInfo, BranchStatus, RepoRecord, RepoScanResult, WorktreeInfo};
 
-const FOR_EACH_REF_FORMAT: &str =
-    "%(refname:short)%1f%(HEAD)%1f%(upstream:short)%1f%(upstream:track)%1f%(objectname)%1f%(committerdate:relative)%1f%(committerdate:unix)%1f%(contents:subject)";
+const FOR_EACH_REF_FORMAT: &str = "%(refname:short)%1f%(HEAD)%1f%(upstream:short)%1f%(upstream:track)%1f%(objectname)%1f%(committerdate:relative)%1f%(committerdate:unix)%1f%(contents:subject)";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParsedRef {
@@ -47,10 +46,10 @@ pub fn parse_ahead_behind(track: &str) -> (u32, u32, bool) {
             if let Ok(parsed) = n.trim().parse::<u32>() {
                 ahead = parsed;
             }
-        } else if let Some(n) = token.strip_prefix("behind ") {
-            if let Ok(parsed) = n.trim().parse::<u32>() {
-                behind = parsed;
-            }
+        } else if let Some(n) = token.strip_prefix("behind ")
+            && let Ok(parsed) = n.trim().parse::<u32>()
+        {
+            behind = parsed;
         }
     }
 

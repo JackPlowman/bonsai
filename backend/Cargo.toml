@@ -3,7 +3,7 @@ name = "bonsai-backend"
 version = "0.1.0"
 description = "Cross-platform Tauri v2 backend for Bonsai"
 authors = ["Jack Plowman"]
-edition = "2021"
+edition = "2024"
 
 [lib]
 name = "bonsai_backend"
