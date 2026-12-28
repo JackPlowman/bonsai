@@ -1,6 +1,6 @@
 # Pre-commit configuration for use with `prek` (https://github.com/j178/prek)
 
-minimum_prek_version: "0.5.0"
+minimum_prek_version: "0.6.0"
 
 update:
   cooldown_days: 7
@@ -33,7 +33,7 @@ repos:
       - id: gitleaks
         name: Gitleaks - Secret Detection
         description: Scan for secrets using Gitleaks
-        language_version: "go1.27.4"
+        language_version: "go1.27.5"
         priority: 0
   - repo: https://github.com/trufflesecurity/trufflehog
     rev: 1b6c76a75e7c73c7b84fab503cc15fe4d3b1a821 # frozen: v3.100.2
@@ -41,7 +41,7 @@ repos:
       - id: trufflehog
         name: TruffleHog - Secret Detection
         description: Detect secrets in git history using TruffleHog
-        language_version: "go1.27.4"
+        language_version: "go1.27.5"
         priority: 0
   - repo: https://github.com/rhysd/actionlint
     rev: 914e7df21a07ef503a81201c76d2b11c789d3fca # frozen: v1.7.12
@@ -100,7 +100,7 @@ repos:
         language: python
         entry: just
         additional_dependencies:
-          - rust-just==1.59.0
+          - rust-just==1.60.0
         args: ["format-check"]
         files: "(?i)(^justfile$|\\.just$)"
         pass_filenames: false
@@ -109,7 +109,7 @@ repos:
         name: Verify Actions Lockfile Coverage
         language: golang
         entry: gh-actions-lock --verify-local
-        language_version: "go1.27.4"
+        language_version: "go1.27.5"
         additional_dependencies:
           - github.com/github/gh-actions-lock/cmd/gh-actions-lock@v0.5.1
         files: '^\.github/workflows/(.*\.ya?ml|actions\.lock)$|(^|/)action\.ya?ml$'
